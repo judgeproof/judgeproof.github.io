@@ -973,3 +973,32 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 }
 [data-theme="light"] .sidebar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; background: var(--stripe); }
 @media (max-width: 1240px) { [data-theme="light"] .sidebar::after { display: none; } [data-theme="light"] .topbar { border-bottom: 4px solid transparent; border-image: var(--stripe) 1; } }
+
+/* ----- Quiz right/wrong animations ----- */
+#qzCard { position: relative; overflow: hidden; }
+.q-pop { animation: qPop .45s cubic-bezier(.2,1.5,.4,1); }
+@keyframes qPop { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.q-shake { animation: qShake .45s ease; }
+@keyframes qShake { 0%, 100% { transform: none; } 15% { transform: translateX(-9px); } 30% { transform: translateX(8px); } 45% { transform: translateX(-6px); } 60% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+.q-option.correct:not(.q-pop) { animation: qGlow 1s ease 1; }
+@keyframes qGlow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.qz-glow-ok { animation: cardOk .7s ease; }
+.qz-glow-no { animation: cardNo .7s ease; }
+@keyframes cardOk { 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 35%, transparent), var(--shadow); } }
+@keyframes cardNo { 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 30%, transparent), var(--shadow); } }
+.qz-badge { position: absolute; z-index: 6; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+  animation: qzBadge 1.3s cubic-bezier(.2,1.4,.4,1) forwards; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+.qz-badge.ok { background: var(--success); color: #fff; }
+.qz-badge.no { background: var(--danger); color: #fff; }
+.qz-badge svg { width: 24px; height: 24px; stroke-width: 3; }
+.qz-badge .draw { stroke-dasharray: 30; stroke-dashoffset: 30; animation: qzDraw .35s .15s ease forwards; }
+@keyframes qzDraw { to { stroke-dashoffset: 0; } }
+@keyframes qzBadge { 0% { transform: scale(.2); opacity: 0; } 18% { transform: scale(1.15); opacity: 1; } 28% { transform: scale(1); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
+.qz-confetti { position: absolute; z-index: 5; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; animation: qzConf .9s cubic-bezier(.15,.7,.3,1) forwards; }
+@keyframes qzConf { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--rot)); opacity: 0; } }
+.qz-streak { position: absolute; z-index: 6; top: 14px; right: 18px; padding: .35rem .9rem; border-radius: 999px; font-weight: 800; font-size: .9rem; background: var(--gold); color: var(--gold-text); pointer-events: none; animation: qzStreak 1.6s ease forwards; }
+@keyframes qzStreak { 0% { transform: translateY(-10px) scale(.8); opacity: 0; } 15% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+.feedback { animation: fbIn .35s ease; }
+@keyframes fbIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.reduce-motion .feedback, .reduce-motion .q-option.correct { animation: none; }
+@media (prefers-reduced-motion: reduce) { .feedback, .q-option.correct, .qz-glow-ok, .qz-glow-no { animation: none; } }

@@ -138,17 +138,63 @@ window.Quiz = (function () {
     run.answered = true;
     var q = run.qs[run.i], ok = i === q.answer;
     if (ok) run.correct++; else run.missed.push(q.src);
+    run.streak = ok ? (run.streak || 0) + 1 : 0;
     U.$all('.q-option').forEach(function (b, j) {
       b.disabled = true;
       if (j === q.answer) { b.classList.add('correct'); b.setAttribute('aria-label', 'Correct answer: ' + q.options[j]); }
       else if (j === i) { b.classList.add('wrong'); b.setAttribute('aria-label', 'Your answer, incorrect: ' + q.options[j]); }
     });
+    celebrate(ok, U.$all('.q-option')[i]);
     U.$('#qzFeedback').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + '"><strong>' +
       (ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + LETTERS[q.answer] + ': ' + esc(q.options[q.answer])) + '</strong>' + esc(q.src.x) + '</div>';
     var nb = U.$('#qzNext');
     nb.innerHTML = (run.i === run.qs.length - 1 ? 'See results ' : 'Next ') + icon('arrow', 'ico-sm');
     nb.classList.remove('hidden');
     nb.focus();
+  }
+
+  /* Right/wrong feedback: the picked answer pops (right) or shakes (wrong), a badge stamps
+     onto the card, and a right answer bursts confetti from the option. Skipped with reduced motion. */
+  var BURST = ['#F7B500', '#7F8A8F', '#00994A', '#1172C4', '#D0203A', '#8CC63F'];
+  function celebrate(ok, btn) {
+    var card = U.$('#qzCard');
+    if (!card || !btn) return;
+    if (document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    btn.classList.add(ok ? 'q-pop' : 'q-shake');
+    card.classList.remove('qz-glow-ok', 'qz-glow-no'); void card.offsetWidth;
+    card.classList.add(ok ? 'qz-glow-ok' : 'qz-glow-no');
+    var cr = card.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    var badge = document.createElement('span');
+    badge.className = 'qz-badge ' + (ok ? 'ok' : 'no');
+    badge.setAttribute('aria-hidden', 'true');
+    badge.innerHTML = ok ? '<svg viewBox="0 0 24 24"><path class="draw" d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24"><path class="draw" d="M7 7l10 10M17 7L7 17"/></svg>';
+    badge.style.left = (br.right - cr.left - 34) + 'px';
+    badge.style.top = (br.top - cr.top + br.height / 2) + 'px';
+    card.appendChild(badge);
+    if (ok) {
+      var cx = br.left - cr.left + br.width * 0.15, cy = br.top - cr.top + br.height / 2;
+      for (var k = 0; k < 18; k++) {
+        var dot = document.createElement('i');
+        var ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 90;
+        dot.className = 'qz-confetti';
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.left = cx + 'px'; dot.style.top = cy + 'px';
+        dot.style.background = BURST[k % BURST.length];
+        dot.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        dot.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
+        dot.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+        card.appendChild(dot);
+        setTimeout((function (d) { return function () { d.remove(); }; })(dot), 900);
+      }
+      if (run.streak >= 3) {
+        var st = document.createElement('span');
+        st.className = 'qz-streak'; st.setAttribute('aria-hidden', 'true');
+        st.textContent = run.streak + ' in a row!';
+        card.appendChild(st);
+        setTimeout(function () { st.remove(); }, 1600);
+      }
+    }
+    setTimeout(function () { badge.remove(); }, 1300);
   }
 
   function next() {
