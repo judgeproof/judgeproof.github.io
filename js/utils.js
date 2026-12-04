@@ -114,7 +114,10 @@ window.Voice = (function () {
     opts = opts || {};
     if (!synth) { if (opts.onend) opts.onend(); return; }
     synth.cancel();
-    var v = pick(opts.lang, opts.voice), parts = chunks(text);
+    var v = pick(opts.lang, opts.voice);
+    // Edge's neural voices read a whole passage with natural flow; splitting adds robotic gaps.
+    // Only Chrome's Google voices need chunks (they cut off long text).
+    var parts = v && /natural|neural|online/i.test(v.name) ? [String(text)] : chunks(text);
     parts.forEach(function (p, i) {
       var u = new SpeechSynthesisUtterance(p);
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = opts.lang || 'en-US';
