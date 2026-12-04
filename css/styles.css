@@ -835,3 +835,6 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 .cram-list { margin: 0; padding-left: 1.1rem; }
 .cram-list li { margin-bottom: .45rem; color: var(--text-2); }
 @media (max-width: 900px) { .cram-grid { grid-template-columns: minmax(0, 1fr); } }
+.pulse-gold { animation: pulseGold 1.6s ease-in-out 3; }
+@keyframes pulseGold { 0%, 100% { box-shadow: 0 0 0 0 rgba(240,185,91,.0); } 50% { box-shadow: 0 0 0 8px rgba(240,185,91,.25); } }
+.reduce-motion .pulse-gold { animation: none; }

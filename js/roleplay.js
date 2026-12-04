@@ -182,7 +182,7 @@ window.RolePlay = (function () {
     if (p === 'present') {
             var supported = !!speechCtor();
       cur.warned = false;
-      cur.judge = { asked: 0, open: false, lastAt: 0, lastWords: 0, log: [], order: U.shuffle(s.followUps.map(function (f, i) { return i; })) };
+      cur.judge = { step: 'present', qi: 0, qs: U.shuffle(s.followUps).slice(0, 2), log: [], name: s.judge.split(',')[0] };
       cur.mode = cur.mode || (supported ? 'speak' : 'type');
       body.innerHTML =
         '<div class="stage-card">' + timerHTML('Presentation') +
@@ -204,7 +204,7 @@ window.RolePlay = (function () {
           '<textarea id="rpResponse" style="min-height:220px" placeholder="Hi, I\'m … Thanks for meeting with me today. I understand that…"></textarea>' +
           '<p class="interim" id="rpInterim" aria-live="polite"></p>' +
           '<p class="live-terms" id="rpTerms"></p>' +
-          '<div class="row"><span class="muted small" id="rpWords">0 words</span><span class="spacer"></span><button class="btn btn-sm" id="rpAskNow">' + icon('help', 'ico-sm') + ' Judge question</button><button class="btn btn-gold" id="rpSubmit">Finish &amp; review ' + icon('arrow', 'ico-sm') + '</button></div>' +
+          '<div class="row"><span class="muted small" id="rpWords">0 words</span><span class="spacer"></span><button class="btn btn-sm" id="rpDoneTalk">' + icon('check', 'ico-sm') + ' I&rsquo;m done presenting</button><button class="btn btn-gold" id="rpSubmit">Finish &amp; review ' + icon('arrow', 'ico-sm') + '</button></div>' +
         '</div>' +
         '<div class="stage-card stage-mini"><div class="spacer"><h3 style="margin:0">Need a strong opening?</h3><p class="muted small" style="margin:0">Drop in a greeting + problem restatement and make it your own.</p></div>' +
           '<button class="btn btn-sm btn-light" id="rpOpener">Use opener ' + icon('arrow', 'ico-sm') + '</button></div>';
@@ -223,9 +223,10 @@ window.RolePlay = (function () {
         resp.setSelectionRange(opener.length, opener.length);
       });
       U.$('#rpSubmit').addEventListener('click', function () { cur.response = resp.value.trim(); cur.judgeLog = cur.judge.log.slice(); setPhase('review'); });
-      U.$('#rpAskNow').addEventListener('click', function () { if (cur.judge.open) closeJudge(); askJudge(); });
+      U.$('#rpDoneTalk').addEventListener('click', function () { if (cur.judge.step === 'present') askJudge(false); });
       setupSpeech();
       setMode(cur.mode);
+      judgeOpen();
       startTimer(cfg.presentMin * 60, function () {
         U.$('#rpTimer').classList.add('over');
         U.$('#rpWarn').innerHTML = '<div class="alert alert-danger" role="alert">⏰ Time is up! In the real event the judge would stop you here. Wrap up and press "Finish &amp; review".</div>';
@@ -298,7 +299,7 @@ window.RolePlay = (function () {
     cur.timer = new U.Countdown(seconds, function (rem) {
       el.textContent = U.fmtTime(rem);
       ring.style.setProperty('--p', (rem / seconds * 100).toFixed(1));
-      if (phase === 'present') { cur.presentSpent = seconds - rem; maybeAskJudge(rem); }
+      if (phase === 'present') { cur.presentSpent = seconds - rem; if (cur.judge && cur.judge.step === 'present' && rem <= 150 && rem > 0) askJudge(true); }
       if (phase === 'present' && rem <= warnAt && rem > 0) {
         el.classList.add('warn');
         ring.style.setProperty('--ring', 'var(--warn)');
@@ -329,47 +330,56 @@ window.RolePlay = (function () {
       var used = vocabUsed(v);
       t.innerHTML = used.length ? '<span>Terms used</span>' + used.map(function (u) { return '<b>' + esc(u) + '</b>'; }).join('') : '<span>Key terms you use will show up here</span>';
     }
-    if (cur && cur.phase === 'present' && cur.timer) maybeAskJudge(cur.timer.remaining);
   }
 
-  /* ---------- Judge follow-up questions during the presentation ---------- */
-  function maybeAskJudge(rem) {
-    var j = cur && cur.judge;
-    if (!j || cur.phase !== 'present' || j.open || j.asked >= 3 || !(rem > 30)) return;
-    var total = cur.cfg.presentMin * 60, el = total - rem, w = wordCount();
-    var ready = j.asked === 0
-      ? (el >= total * 0.45 && w >= 40) || (w >= 150 && el >= 45)
-      : (el - j.lastAt >= 75 && w - j.lastWords >= 60) || (w - j.lastWords >= 120 && el - j.lastAt >= 30);
-    if (ready) askJudge();
+  /* ---------- Simulated judge: opens in character, asks two questions near the end, then closes ---------- */
+  function judgeCard(label, text, extra) {
+    return '<div class="judge-pop" role="status"><div class="jp-head"><span class="jp-av">' + esc(cur.judge.name.replace(/^(Mr|Mrs|Ms|Dr)\.\s*/, '').charAt(0)) + '</span>' +
+      '<span class="spacer"><b>' + esc(cur.judge.name) + '</b><span class="muted small"> · ' + label + '</span></span>' +
+      (window.speechSynthesis ? '<button class="btn btn-sm btn-ghost jp-hear" aria-label="Hear the judge">' + icon('mic', 'ico-sm') + ' Hear it</button>' : '') + '</div>' +
+      '<p class="jp-q">"' + esc(text) + '"</p>' + (extra || '') + '</div>';
   }
-  function askJudge() {
+  function bindHear(text) { var h = U.$('#rpJudge .jp-hear'); if (h) h.addEventListener('click', function () { speakJudge(text, true); }); }
+  function addLine(text) {
+    var r = U.$('#rpResponse'); if (!r) return;
+    r.value = r.value.replace(/\s*$/, '') + (r.value.trim() ? '\n\n' : '') + '[Judge: ' + text + ']\n';
+    cur.response = r.value; updateWords();
+  }
+  function judgeOpen() {
+    var line = (window.PFL_JUDGE_OPENERS || {})[cur.s.id] || 'Hi, thanks for meeting with me. Can you help me figure this out?';
+    U.$('#rpJudge').innerHTML = judgeCard('opens the role-play', line,
+      '<p class="jp-tip">Greet them, introduce yourself in role, then work through your goals. When you finish, press <strong>I\'m done presenting</strong> and the judge will ask two questions, just like the real event.</p>');
+    bindHear(line);
+    if (!/\[Judge:/.test(U.$('#rpResponse').value)) { var r = U.$('#rpResponse'); r.value = '[Judge: ' + line + ']\n' + r.value; cur.response = r.value; updateWords(); }
+    if (cur.cfg.judgeVoice) speakJudge(line, true);
+  }
+  function askJudge(cutIn) {
     var j = cur && cur.judge;
-    if (!j || cur.phase !== 'present') return;
-    var idx = j.order[j.asked % j.order.length], f = cur.s.followUps[idx];
-    j.asked++; j.open = true; j.lastAt = cur.presentSpent || 0; j.lastWords = wordCount();
-    if (!j.log.some(function (x) { return x.q === f.q; })) j.log.push(f);
-    var box = U.$('#rpJudge');
-    var tts = !!window.speechSynthesis && cur.cfg.judgeVoice;
-    box.innerHTML = '<div class="judge-pop" role="alert"><div class="jp-head"><span class="jp-av">J</span><span class="spacer"><b>The judge asks</b><span class="muted small"> · question ' + j.asked + '</span></span>' +
-        (window.speechSynthesis ? '<button class="btn btn-sm btn-ghost" id="jpHear" aria-label="Read the question out loud">' + icon('mic', 'ico-sm') + ' Hear it</button>' : '') + '</div>' +
-      '<p class="jp-q">"' + esc(f.q) + '"</p>' +
+    if (!j || cur.phase !== 'present' || j.step === 'closed') return;
+    j.step = 'q';
+    var f = j.qs[j.qi];
+    var say = (cutIn && j.qi === 0 ? 'Sorry to cut in. I have a couple of questions before we finish. ' : (j.qi === 0 ? 'Thanks, that\'s helpful. I have a couple of questions. ' : '')) + f.q;
+    if (j.log.indexOf(f) === -1) j.log.push(f);
+    U.$('#rpJudge').innerHTML = judgeCard('question ' + (j.qi + 1) + ' of 2', say,
       '<p class="jp-tip hidden" id="jpTip"><strong>A strong answer covers:</strong> ' + esc(f.tip) + '</p>' +
-      '<div class="row jp-actions"><button class="btn btn-sm btn-light" id="jpDone">' + icon('check', 'ico-sm') + ' I answered</button><button class="btn btn-sm" id="jpShow">Show a strong answer</button></div></div>';
-    U.$('#jpDone').addEventListener('click', closeJudge);
+      '<div class="row jp-actions"><button class="btn btn-sm btn-light" id="jpDone">' + icon('check', 'ico-sm') + ' I answered</button><button class="btn btn-sm" id="jpShow">Peek at a strong answer</button></div>');
+    bindHear(say);
+    U.$('#jpDone').addEventListener('click', function () { j.qi++; if (j.qi < j.qs.length) askJudge(false); else judgeClose(); });
     U.$('#jpShow').addEventListener('click', function () { U.$('#jpTip').classList.remove('hidden'); this.remove(); });
-    var hear = U.$('#jpHear'); if (hear) hear.addEventListener('click', function () { speakJudge(f.q); });
-    var r = U.$('#rpResponse');
-    if (r) { r.value = r.value.replace(/\s*$/, '') + (r.value.trim() ? '\n\n' : '') + '[Judge: ' + f.q + ']\n'; cur.response = r.value; j.lastWords = wordCount(); updateWordsQuiet(); }
-    if (tts) speakJudge(f.q);
+    var dt = U.$('#rpDoneTalk'); if (dt) dt.hidden = true;
+    addLine(say);
+    if (cur.cfg.judgeVoice) speakJudge(say, true);
   }
-  function updateWordsQuiet() { var c = U.$('#rpWords'); if (c) c.textContent = wordCount() + ' words'; }
-  function closeJudge() {
-    var j = cur && cur.judge; if (!j) return;
-    j.open = false; j.lastAt = cur.presentSpent || 0; j.lastWords = wordCount();
-    var box = U.$('#rpJudge');
-    if (box) box.innerHTML = '<p class="jp-done">' + icon('check', 'ico-sm') + ' Answered. Keep going. The judge may ask more.</p>';
+  function judgeClose() {
+    var j = cur.judge; j.step = 'closed';
+    var line = 'Thank you so much. That really helps, and I feel a lot better about what to do next. I appreciate your time.';
+    U.$('#rpJudge').innerHTML = judgeCard('closes the role-play', line, '<p class="jp-tip">Role-play complete. Thank the judge, then press <strong>Finish &amp; review</strong> to score yourself.</p>');
+    bindHear(line);
+    addLine(line);
+    U.$('#rpSubmit').classList.add('pulse-gold');
+    if (cur.cfg.judgeVoice) speakJudge(line, false); else stopListening();
   }
-  function speakJudge(text) {
+  function speakJudge(text, resume) {
     if (!window.speechSynthesis) return;
     try {
       var wasListening = cur.wantListen;
@@ -377,7 +387,7 @@ window.RolePlay = (function () {
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = cur.cfg.speechLang || 'en-US'; u.rate = 1;
-      u.onend = function () { if (wasListening && cur && cur.phase === 'present' && !(cur.timer && cur.timer.finished)) startListening(); };
+      u.onend = function () { if (resume && wasListening && cur && cur.phase === 'present' && !(cur.timer && cur.timer.finished)) startListening(); };
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }

@@ -267,3 +267,20 @@ window.PFL_SCENARIOS = [
     ]
   }
 ];
+
+/* What the judge says first, in character, to open each role-play (like the judge's script at the event).
+   The judge then asks two of the scenario's followUps near the end, and closes. */
+window.PFL_JUDGE_OPENERS = {
+  'first-paycheck': 'Hey, thanks for meeting with me. So I just got my first paycheck from the movie theater, and I think they messed up. I worked 48 hours at $14 an hour, that should be $672, but only about $560 showed up. What happened to my money?',
+  'job-offers': 'Hi, thanks for making time for me. I have two job offers and I have to answer by Friday. One pays $52,000 and the other pays $57,000, so I\'m pretty sure I should take the higher one. Can you help me make sure I\'m not missing anything?',
+  'budget-roommates': 'Hey. So I just moved into my first apartment with a roommate, and last month I ran out of money before payday. I make about $2,200 a month after taxes, but I honestly don\'t know where it all goes. I need a plan I\'ll actually stick to.',
+  'emergency-fund': 'Hello, thank you for seeing me. My car repair bill just came to $1,400 and I only have $300 in checking, so I was going to put it on my store card. I never want to be in this spot again. Is a savings account even worth it with interest that small?',
+  'start-investing': 'Good afternoon. My daughter Ada has $2,000 saved and wants to start investing. A friend told her to put it all in one hot tech stock, and frankly that makes me nervous. I was thinking she should wait until after college. What would you recommend?',
+  'first-credit-card': 'Hi! I got three credit card offers in the mail this week. I want to build credit so I can rent an apartment next year, but my friends have gotten buried in card debt. Which one should I pick, or should I pick one at all?',
+  'debt-payoff': 'Thanks for meeting with me. I\'ll be honest, I\'m overwhelmed. I have two credit cards and a car loan, my minimum payments are about $520 a month, and I can find maybe $300 more. I saw a company online that says they can erase my debt for a small fee. Should I do that?',
+  'renters-insurance': 'Hey. So I just signed a lease and bought a used car, and everyone keeps telling me to buy insurance. I\'m young and careful, so I want the cheapest car insurance I can get and I\'m skipping renters insurance. Convince me I\'m wrong.',
+  'health-plan': 'Hi, I\'m new here and I have to pick a health plan by the end of the week. One is $60 a month and one is only $15, so the cheap one seems obvious. But I have asthma and a monthly prescription. Can you walk me through it?',
+  'tax-refund': 'Hello, thank you for helping families like ours. My son is 17. He worked at a grocery store this summer and also mowed lawns for cash. He says minors don\'t have to file and that cash doesn\'t count. Is he right?',
+  'car-buy': 'Hey, thanks. I need a reliable truck to get to job sites. The dealer offered me a brand-new truck and said it\'s only about $505 a month, which sounds doable. But there\'s also a used one for $18,000. Which way should I go?',
+  'identity-theft': 'Hello. I found three charges on my debit card that I didn\'t make, $640 in total. Last week I got a text from the bank asking me to verify my account, and I entered my card number and login. I feel foolish. What do I do now?'
+};
