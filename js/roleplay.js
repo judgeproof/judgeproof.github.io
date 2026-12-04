@@ -111,23 +111,27 @@ window.RolePlay = (function () {
     var cfg = Settings.get();
     cur = { s: s, cfg: cfg, phase: 'brief', timer: null, rec: null, wantListen: false, warned: false, response: '', mode: null };
     main.innerHTML =
-      '<div class="crumb"><a href="#/roleplays">Role-plays</a> / ' + esc(U.topicName(s.topic)) + '</div>' +
-      '<div class="page-head"><div class="ph-text"><h1>' + esc(s.title) + '</h1><p>' + esc(s.level) + ' · ' + esc(U.topicName(s.topic)) + ' · ' + cfg.prepMin + ' min prep, ' + cfg.presentMin + ' min presentation</p></div>' +
-        '<div class="ph-actions"><a class="btn" href="#/guides/' + s.topic + '" target="_blank" rel="noopener">' + icon('book', 'ico-sm') + ' Topic guide ' + icon('external', 'ico-sm') + '</a></div></div>' +
-      '<div class="phase-steps" aria-label="Role-play steps">' +
-        [['brief', 'Read'], ['prep', 'Prep'], ['present', 'Present'], ['review', 'Review']].map(function (p, i) { return '<span data-p="' + p[0] + '"><b>' + (i + 1) + '</b>' + p[1] + '</span>'; }).join('') +
-      '</div><div id="rpBody"></div>';
+      '<div class="rp-top">' +
+        '<a class="pill-back" href="#/roleplays">' + icon('back', 'ico-sm') + ' Role-plays</a>' +
+        '<span class="rp-crumb">' + esc(U.topicName(s.topic)) + ' / <strong>' + esc(s.title) + '</strong></span>' +
+        '<div class="phase-steps" aria-label="Role-play steps">' +
+          [['brief', 'Read'], ['prep', 'Prep'], ['present', 'Present'], ['review', 'Review']].map(function (p, i) { return '<span data-p="' + p[0] + '"><b>' + (i + 1) + '</b>' + p[1] + '</span>'; }).join('') +
+        '</div></div>' +
+      '<div class="rp-split" id="rpSplit"><article class="rp-doc" id="rpDoc" aria-label="Scenario"></article><section class="rp-stage" id="rpBody" aria-label="Practice"></section></div>';
     setPhase('brief');
     return cleanup;
   }
 
-  function briefHTML(s) {
-    return '<div class="rp-brief">' +
-      '<section class="panel"><div class="person"><span class="av you">You</span><div><h3>Your role</h3><p>' + esc(s.you) + '</p></div></div>' +
-        '<hr class="divider" style="margin:1.1rem 0"><div class="person"><span class="av judge">J</span><div><h3>The judge plays</h3><p>' + esc(s.judge) + '</p></div></div></section>' +
-      '<section class="panel"><h2>Situation</h2><p style="margin:0">' + esc(s.situation) + '</p></section>' +
-      '</div>' +
-      '<section class="panel" style="margin-top:1.1rem"><h2>Goals to cover</h2><ol class="rp-goals">' + s.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol></section>';
+  function docHTML(s, withNotes) {
+    var notes = withNotes ? (Store.get('rpNotes.' + s.id, '') || '') : '';
+    return '<span class="chip chip-gold">' + esc(s.level) + ' · ' + esc(U.topicName(s.topic)) + '</span>' +
+      '<h1>' + esc(s.title) + '</h1>' +
+      '<p class="muted small rp-meta">' + cur.cfg.prepMin + ' min prep · ' + cur.cfg.presentMin + ' min presentation</p>' +
+      '<div class="rp-roles"><div><b>You</b><p>' + esc(s.you) + '</p></div><div><b>Judge</b><p>' + esc(s.judge) + '</p></div></div>' +
+      '<p class="rp-sit">' + esc(s.situation) + '</p>' +
+      '<h2>Goals to cover</h2><ol class="rp-goal-list">' + s.goals.map(function (g, i) { return '<li><span>0' + (i + 1) + '</span>' + esc(g) + '</li>'; }).join('') + '</ol>' +
+      (notes ? '<details class="rp-notes" open><summary>Your prep notes</summary><div class="transcript-box">' + esc(notes) + '</div></details>' : '') +
+      '<a class="rp-guide" href="#/guides/' + s.topic + '" target="_blank" rel="noopener">' + icon('book', 'ico-sm') + ' Open the ' + esc(U.topicName(s.topic)) + ' guide ' + icon('external', 'ico-sm') + '</a>';
   }
 
   function setPhase(p) {
@@ -142,23 +146,29 @@ window.RolePlay = (function () {
     if (cur.timer) { cur.timer.stop(); cur.timer = null; }
     stopListening();
     var body = U.$('#rpBody');
+    U.$('#rpSplit').classList.toggle('solo', p === 'review');
+    U.$('#rpDoc').innerHTML = p === 'review' ? '' : docHTML(s, p === 'present');
 
     if (p === 'brief') {
       body.innerHTML =
-        '<section class="resume" style="--tc:' + Art.color(s.topic) + '"><div class="art-mini">' + Art.topicArt(s.topic) + '</div>' +
-          '<div class="rs-text"><div class="eyebrow">Ready when you are</div><h2>' + cfg.prepMin + '-minute prep</h2><p>Read everything below, then start the clock. Your notes stay on screen while you present.</p></div>' +
-          '<button class="btn btn-gold btn-lg" id="rpStart">' + icon('play', 'ico-sm') + ' Start prep</button></section>' +
-        briefHTML(s);
+        '<div class="stage-card stage-hero"><span class="bt-label">Ready when you are</span>' +
+          '<p class="timer">' + U.fmtTime(cfg.prepMin * 60) + '</p>' +
+          '<h2>' + cfg.prepMin + '-minute prep</h2><p>Read the scenario, then start the clock. Your notes stay on screen while you present.</p>' +
+          '<button class="btn btn-gold btn-lg" id="rpStart">' + icon('play', 'ico-sm') + ' Start prep</button></div>' +
+        '<ol class="stage-steps">' +
+          '<li><b>Prep</b><span>' + cfg.prepMin + ' min to plan and take notes</span></li>' +
+          '<li><b>Present</b><span>Speak or type to the judge, ' + cfg.presentMin + ' min</span></li>' +
+          '<li><b>Review</b><span>Score your goals and practice follow-ups</span></li></ol>';
       U.$('#rpStart').addEventListener('click', function () { setPhase('prep'); });
     }
 
     if (p === 'prep') {
       body.innerHTML =
-        '<section class="panel">' + timerHTML('Prep time') +
+        '<div class="stage-card">' + timerHTML('Prep time') +
           '<label for="rpNotes" style="margin-top:1.2rem">Your notes <span class="muted small" style="font-weight:600">(saved automatically)</span></label>' +
           '<textarea id="rpNotes" placeholder="Outline: greeting → restate the problem → one point per goal with numbers → closing"></textarea>' +
           '<div class="row" style="margin-top:1rem"><span class="spacer"></span><button class="btn btn-gold" id="rpToPresent">I\'m ready: start presenting ' + icon('arrow', 'ico-sm') + '</button></div>' +
-        '</section>' + briefHTML(s);
+        '</div>';
       U.$('#rpNotes').value = Store.get('rpNotes.' + s.id, '') || '';
       U.$('#rpNotes').addEventListener('input', function (e) { Store.set('rpNotes.' + s.id, e.target.value); });
       U.$('#rpToPresent').addEventListener('click', function () { setPhase('present'); });
@@ -169,12 +179,11 @@ window.RolePlay = (function () {
     }
 
     if (p === 'present') {
-      var notes = Store.get('rpNotes.' + s.id, '') || '';
-      var supported = !!speechCtor();
+            var supported = !!speechCtor();
       cur.warned = false;
       cur.mode = cur.mode || (supported ? 'speak' : 'type');
       body.innerHTML =
-        '<section class="panel">' + timerHTML('Presentation') +
+        '<div class="stage-card">' + timerHTML('Presentation') +
           '<div class="seg" role="tablist" aria-label="How to respond" style="margin:1.3rem 0 1.1rem">' +
             '<button role="tab" id="tabSpeak" aria-controls="rpSpeakPane" aria-selected="false">' + icon('mic', 'ico-sm') + ' Speak</button>' +
             '<button role="tab" id="tabType" aria-selected="false">' + icon('keyboard', 'ico-sm') + ' Type</button>' +
@@ -192,11 +201,9 @@ window.RolePlay = (function () {
           '<textarea id="rpResponse" style="min-height:220px" placeholder="Hi, I\'m … Thanks for meeting with me today. I understand that…"></textarea>' +
           '<p class="interim" id="rpInterim" aria-live="polite"></p>' +
           '<div class="row"><span class="muted small" id="rpWords">0 words</span><span class="spacer"></span><button class="btn btn-gold" id="rpSubmit">Finish &amp; review ' + icon('arrow', 'ico-sm') + '</button></div>' +
-        '</section>' +
-        '<section class="panel row" style="gap:1rem"><div class="spacer"><h3 style="margin:0">Need a strong opening?</h3><p class="muted" style="margin:0">Drop in a greeting + problem restatement and make it your own.</p></div>' +
-          '<button class="btn btn-light" id="rpOpener">Use opener ' + icon('arrow', 'ico-sm') + '</button></section>' +
-        (notes ? '<section class="panel"><h2>Your prep notes</h2><div class="transcript-box">' + esc(notes) + '</div></section>' : '') +
-        briefHTML(s);
+        '</div>' +
+        '<div class="stage-card stage-mini"><div class="spacer"><h3 style="margin:0">Need a strong opening?</h3><p class="muted small" style="margin:0">Drop in a greeting + problem restatement and make it your own.</p></div>' +
+          '<button class="btn btn-sm btn-light" id="rpOpener">Use opener ' + icon('arrow', 'ico-sm') + '</button></div>';
       var resp = U.$('#rpResponse');
       resp.value = cur.response || '';
       updateWords();
