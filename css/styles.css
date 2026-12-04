@@ -869,3 +869,21 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 .fc-stamp.learn { background: var(--warn); color: #2B1E00; }
 @keyframes fcStamp { from { transform: translate(-50%, -50%) rotate(-8deg) scale(.4); opacity: 0; } 40% { transform: translate(-50%, -50%) rotate(-8deg) scale(1.12); opacity: 1; } to { transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
 .segbar i.on { transition: background .3s; }
+
+/* ----- Flashcards: deck complete ----- */
+.fc-done { max-width: 720px; margin: 0 auto 1.6rem; text-align: center; border-radius: var(--radius-lg); padding: 2.2rem 1.5rem; background: var(--hero); color: #fff; border: 1px solid rgba(233,194,122,.28); box-shadow: inset 0 1px 0 rgba(255,235,200,.08), 0 14px 40px rgba(0,0,0,.4); animation: fcInNext .4s cubic-bezier(.2,.8,.2,1); }
+.reduce-motion .fc-done { animation: none; }
+.fc-done h2 { font-size: 2rem; margin: .7rem 0 .2rem; }
+.fc-done .muted { color: #E9D9B8; }
+.fc-done-icon { width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--gold); color: var(--gold-text); animation: fcStamp .5s cubic-bezier(.2,1.4,.4,1); }
+.fc-done-icon svg { width: 32px; height: 32px; stroke-width: 2.6; }
+.fc-done-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 480px; margin: 1.4rem auto; }
+.fc-done-stats div { border-radius: 18px; padding: 14px 10px; background: rgba(0,0,0,.22); display: flex; flex-direction: column; gap: .15rem; }
+.fc-done-stats b { font-size: 1.9rem; line-height: 1.1; }
+.fc-done-stats b.ok { color: var(--success); }
+.fc-done-stats b.warn { color: var(--warn); }
+.fc-done-stats span { font-size: .85rem; color: #E9D9B8; }
+.fc-done-actions { justify-content: center; gap: .6rem; }
+.fc-next-h { max-width: 720px; margin: 0 auto .9rem; font-size: 1.2rem; }
+.fc-next { max-width: 720px; margin: 0 auto; }
+@media (max-width: 560px) { .fc-done-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .fc-done-stats b { font-size: 1.5rem; } }

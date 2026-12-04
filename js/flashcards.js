@@ -19,6 +19,9 @@ window.Flashcards = (function () {
     state.deck = doShuffle ? U.shuffle(cards) : cards;
     state.index = 0;
     state.flipped = false;
+    state.done = false;
+    state.got = 0;
+    state.learn = 0;
   }
   function savePrefs() { Store.set('fcPrefs', { topic: state.topic, learningOnly: state.learningOnly }); }
 
@@ -74,7 +77,9 @@ window.Flashcards = (function () {
     U.$('#fcSeg').innerHTML = seg + '</div>';
 
     var area = U.$('#fcArea');
+    if (state.done) { drawDone(area, pool, done); return; }
     var focusId = document.activeElement && area.contains(document.activeElement) ? document.activeElement.id : null;
+    if (!state.deck.length && (state.got || state.learn)) { drawDone(area, pool, done); return; }
     if (!state.deck.length) {
       U.$('#fcPos').textContent = '';
       area.innerHTML = '<section class="panel empty"><h2>🎉 Nothing left here</h2><p>You have mastered every card in this set.</p><button class="btn btn-light" id="fcShowAll">Show all cards</button></section>';
@@ -117,6 +122,43 @@ window.Flashcards = (function () {
     if (window.App) App.updateProgress();
   }
 
+  function drawDone(area, pool, done) {
+    var t = state.topic, setName = t === 'all' ? 'All topics' : PFL_TOPICS[t];
+    var left = pool.length - done, seen = state.got + state.learn;
+    var sc = t !== 'all' ? PFL_SCENARIOS.filter(function (x) { return x.topic === t; })[0] : null;
+    U.$('#fcPos').textContent = 'Deck complete';
+    var next = [
+      [t === 'all' ? '#/quizzes/mixed' : '#/quizzes/' + t, 'list', '', 'Take the quiz', t === 'all' ? '15 mixed questions' : PFL_QUIZZES[t].length + ' ' + setName + ' questions'],
+      [sc ? '#/roleplays/' + sc.id : '#/roleplays/random', 'mic', 'gold', 'Practice a role-play', sc ? sc.title : 'A random timed scenario'],
+      [t === 'all' ? '#/guides' : '#/guides/' + t, 'book', '', 'Read the study guide', t === 'all' ? 'All 7 topics' : setName + ' guide and formulas'],
+      ['#/cram', 'flag', 'gold', 'Cram mode', 'Plan, judge drill and every formula']
+    ];
+    area.innerHTML =
+      '<section class="fc-done" aria-labelledby="fcDoneH">' +
+        '<span class="fc-done-icon" aria-hidden="true">' + icon('check') + '</span>' +
+        '<h2 id="fcDoneH">Deck complete!</h2>' +
+        '<p class="muted">You went through ' + (seen || state.deck.length) + ' card' + ((seen || state.deck.length) === 1 ? '' : 's') + ' in ' + esc(setName) + '.</p>' +
+        '<div class="fc-done-stats">' +
+          '<div><b class="ok">' + state.got + '</b><span>Got it</span></div>' +
+          '<div><b class="warn">' + state.learn + '</b><span>Still learning</span></div>' +
+          '<div><b>' + (pool.length ? Math.round(done / pool.length * 100) : 0) + '%</b><span>Set mastered</span></div>' +
+        '</div>' +
+        '<div class="row fc-done-actions">' +
+          '<button class="btn btn-light" id="fcAgain">' + icon('reset', 'ico-sm') + ' Go again</button>' +
+          (left ? '<button class="btn btn-warn" id="fcWeak">Review the ' + left + ' still learning</button>' : '') +
+        '</div>' +
+      '</section>' +
+      '<h2 class="fc-next-h">Next, try another way to study</h2>' +
+      '<div class="grid-2 fc-next">' + next.map(function (n) {
+        return '<a class="tile" href="' + n[0] + '"><span class="ti ' + n[2] + '">' + icon(n[1]) + '</span><span><h3>' + n[3] + '</h3><p>' + esc(n[4]) + '</p></span></a>';
+      }).join('') + '</div>';
+    U.$('#fcAgain').addEventListener('click', function () { rebuildDeck(true); draw(); });
+    var weak = U.$('#fcWeak');
+    if (weak) weak.addEventListener('click', function () { state.learningOnly = true; U.$('#fcLearning').checked = true; savePrefs(); rebuildDeck(true); draw(); });
+    U.$('#fcAgain').focus();
+    if (window.App) App.updateProgress();
+  }
+
   function flip() {
     state.flipped = !state.flipped;
     var card = U.$('#fcCard');
@@ -155,8 +197,10 @@ window.Flashcards = (function () {
     setTimeout(function () { st.classList.remove('fc-in-' + dir); }, 360);
   }
   function move(d, kind) {
-    if (!state.deck.length || busy) return;
+    if (!state.deck.length || busy || state.done) return;
+    var finishing = d > 0 && state.index === state.deck.length - 1;
     leave(kind || (d < 0 ? 'prev' : 'next'), function () {
+      if (finishing) { state.done = true; state.flipped = false; draw(); return; }
       state.index = (state.index + d + state.deck.length) % state.deck.length;
       state.flipped = false;
       draw();
@@ -164,13 +208,18 @@ window.Flashcards = (function () {
     });
   }
   function mark(got) {
-    if (!state.deck.length || busy) return;
+    if (!state.deck.length || busy || state.done) return;
     var c = state.deck[state.index], m = mastered(), i = m.indexOf(c.id);
+    if (got) state.got++; else state.learn++;
     if (got && i === -1) m.push(c.id);
     if (!got && i !== -1) m.splice(i, 1);
     setMastered(m);
     if (got && state.learningOnly) {
-      leave('got', function () { state.deck.splice(state.index, 1); state.flipped = false; draw(); enter('next'); });
+      leave('got', function () {
+        state.deck.splice(state.index, 1); state.flipped = false;
+        if (state.index >= state.deck.length) state.done = true;
+        draw(); if (!state.done) enter('next');
+      });
     }
     else move(1, got ? 'got' : 'learn');
   }
@@ -178,6 +227,7 @@ window.Flashcards = (function () {
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.done) return;
     if (e.key === ' ' || e.key === 'Spacebar') { if (tag === 'button') return; e.preventDefault(); flip(); }
     else if (e.key === 'ArrowRight') move(1);
     else if (e.key === 'ArrowLeft') move(-1);
