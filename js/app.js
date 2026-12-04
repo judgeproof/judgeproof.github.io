@@ -102,6 +102,9 @@ window.App = (function () {
 
     main.innerHTML =
       '<h1 class="dash-hello">' + greeting() + (name ? ', ' + esc(name) : '') + '</h1>' +
+      (days !== null && days >= 0 && days <= 3
+        ? '<a class="cram-banner" href="#/cram"><span class="cb-icon">' + icon('flag') + '</span><span class="spacer"><strong>' + (days === 0 ? 'Your event is today.' : days === 1 ? 'Your event is tomorrow.' : 'Your event is in ' + days + ' days.') + '</strong> Open cram mode for a focused plan, judge drill and every formula.</span>' + icon('arrow') + '</a>'
+        : '') +
       '<div class="bento">' +
         '<section class="bt bt-plan" aria-labelledby="planH">' +
           '<div class="bt-head"><h2 id="planH">Today\'s plan</h2><span class="muted small">About 35 min</span></div>' +
@@ -221,6 +224,7 @@ window.App = (function () {
         setting('Presentation time (minutes)', 'Real events allow up to 10 minutes.', '<input type="number" id="sPresent" min="1" max="30" value="' + s.presentMin + '">') +
         setting('Warning at (minutes left)', 'When the "wrap it up" alert appears.', '<input type="number" id="sWarn" min="1" max="10" value="' + s.warnMin + '">') +
         setting('Start presenting when prep ends', 'Moves you to the presentation automatically, like the real event.', sw('sAuto', s.autoAdvance)) +
+        setting('Judge reads questions aloud', 'During your presentation the judge asks follow-up questions. Turn this on to hear them spoken.', sw('sVoice', s.judgeVoice)) +
         setting('Speech-to-text language', 'Used by the mic in the Speak tab.', '<div class="pill-select"><select id="sLang">' +
           [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['en-CA', 'English (Canada)'], ['en-IN', 'English (India)'], ['es-US', 'Spanish (US)']].map(function (l) { return '<option value="' + l[0] + '"' + (s.speechLang === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></div>') +
         '<div class="row" style="margin-top:1rem"><button class="btn btn-sm" id="sDefaults">' + icon('reset', 'ico-sm') + ' Restore timer defaults</button></div>' +
@@ -239,6 +243,7 @@ window.App = (function () {
         presentMin: clamp(U.$('#sPresent').value, 1, 30, 10),
         warnMin: clamp(U.$('#sWarn').value, 1, 10, 2),
         autoAdvance: U.$('#sAuto').checked,
+        judgeVoice: U.$('#sVoice').checked,
         reduceMotion: U.$('#sMotion').checked,
         speechLang: U.$('#sLang').value
       });
@@ -247,7 +252,7 @@ window.App = (function () {
       return ns;
     };
     U.$all('#main input[type="text"], #main input[type="number"]').forEach(function (el) { el.addEventListener('change', function () { save(); U.toast('Saved'); }); });
-    ['#sAuto', '#sMotion', '#sLang'].forEach(function (id) { U.$(id).addEventListener('change', function () { save(); U.toast('Saved'); }); });
+    ['#sAuto', '#sVoice', '#sMotion', '#sLang'].forEach(function (id) { U.$(id).addEventListener('change', function () { save(); U.toast('Saved'); }); });
     U.$('#sDark').addEventListener('change', function (e) { setTheme(e.target.checked ? 'dark' : 'light'); });
     U.$('#sDefaults').addEventListener('click', function () {
       var d = Settings.DEFAULTS;
@@ -353,9 +358,10 @@ window.App = (function () {
     flashcards: function () { return Flashcards.render(main); },
     guides: function (p) { return Guides.render(main, p); },
     quizzes: function (p) { return Quiz.render(main, p); },
+    cram: function () { return Cram.render(main); },
     info: info, settings: settings, progress: progress, about: about
   };
-  var titles = { '': 'Dashboard', roleplays: 'Role-plays', flashcards: 'Flashcards', guides: 'Learn', quizzes: 'Quizzes', info: 'Event info', settings: 'Settings', progress: 'Your progress', about: 'About' };
+  var titles = { '': 'Dashboard', roleplays: 'Role-plays', flashcards: 'Flashcards', guides: 'Learn', quizzes: 'Quizzes', cram: 'Cram mode', info: 'Event info', settings: 'Settings', progress: 'Your progress', about: 'About' };
 
   function route() {
     if (typeof cleanupFn === 'function') { try { cleanupFn(); } catch (e) {} }

@@ -144,6 +144,7 @@ window.RolePlay = (function () {
       if (i === j) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
     });
     if (cur.timer) { cur.timer.stop(); cur.timer = null; }
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     stopListening();
     var body = U.$('#rpBody');
     U.$('#rpSplit').classList.toggle('solo', p === 'review');
@@ -181,9 +182,11 @@ window.RolePlay = (function () {
     if (p === 'present') {
             var supported = !!speechCtor();
       cur.warned = false;
+      cur.judge = { asked: 0, open: false, lastAt: 0, lastWords: 0, log: [], order: U.shuffle(s.followUps.map(function (f, i) { return i; })) };
       cur.mode = cur.mode || (supported ? 'speak' : 'type');
       body.innerHTML =
         '<div class="stage-card">' + timerHTML('Presentation') +
+          '<div id="rpJudge" aria-live="polite"></div>' +
           '<div class="seg" role="tablist" aria-label="How to respond" style="margin:1.3rem 0 1.1rem">' +
             '<button role="tab" id="tabSpeak" aria-controls="rpSpeakPane" aria-selected="false">' + icon('mic', 'ico-sm') + ' Speak</button>' +
             '<button role="tab" id="tabType" aria-selected="false">' + icon('keyboard', 'ico-sm') + ' Type</button>' +
@@ -200,7 +203,8 @@ window.RolePlay = (function () {
           '<label for="rpResponse" style="margin-top:1.2rem" id="rpRespLabel">Your response</label>' +
           '<textarea id="rpResponse" style="min-height:220px" placeholder="Hi, I\'m … Thanks for meeting with me today. I understand that…"></textarea>' +
           '<p class="interim" id="rpInterim" aria-live="polite"></p>' +
-          '<div class="row"><span class="muted small" id="rpWords">0 words</span><span class="spacer"></span><button class="btn btn-gold" id="rpSubmit">Finish &amp; review ' + icon('arrow', 'ico-sm') + '</button></div>' +
+          '<p class="live-terms" id="rpTerms"></p>' +
+          '<div class="row"><span class="muted small" id="rpWords">0 words</span><span class="spacer"></span><button class="btn btn-sm" id="rpAskNow">' + icon('help', 'ico-sm') + ' Judge question</button><button class="btn btn-gold" id="rpSubmit">Finish &amp; review ' + icon('arrow', 'ico-sm') + '</button></div>' +
         '</div>' +
         '<div class="stage-card stage-mini"><div class="spacer"><h3 style="margin:0">Need a strong opening?</h3><p class="muted small" style="margin:0">Drop in a greeting + problem restatement and make it your own.</p></div>' +
           '<button class="btn btn-sm btn-light" id="rpOpener">Use opener ' + icon('arrow', 'ico-sm') + '</button></div>';
@@ -218,7 +222,8 @@ window.RolePlay = (function () {
         cur.response = resp.value; updateWords(); setMode('type'); resp.focus();
         resp.setSelectionRange(opener.length, opener.length);
       });
-      U.$('#rpSubmit').addEventListener('click', function () { cur.response = resp.value.trim(); setPhase('review'); });
+      U.$('#rpSubmit').addEventListener('click', function () { cur.response = resp.value.trim(); cur.judgeLog = cur.judge.log.slice(); setPhase('review'); });
+      U.$('#rpAskNow').addEventListener('click', function () { if (cur.judge.open) closeJudge(); askJudge(); });
       setupSpeech();
       setMode(cur.mode);
       startTimer(cfg.presentMin * 60, function () {
@@ -230,7 +235,7 @@ window.RolePlay = (function () {
 
     if (p === 'review') {
       var r = cur.response || '';
-      var words = r ? r.split(/\s+/).length : 0;
+      var words = own(r).trim() ? own(r).trim().split(/\s+/).length : 0;
       var used = vocabUsed(r);
       var spent = cur.presentSpent ? U.fmtTime(cur.presentSpent) : null;
       body.innerHTML =
@@ -248,6 +253,8 @@ window.RolePlay = (function () {
             TIPS.map(function (t, i) { return '<li><input type="checkbox" id="t' + i + '"><label for="t' + i + '"><strong>' + esc(t[0]) + ':</strong> ' + esc(t[1]) + '</label></li>'; }).join('') +
           '</ul></section>' +
         '</div>' +
+        (cur.judgeLog && cur.judgeLog.length ? '<section class="panel" style="margin-top:1.1rem"><h2>Questions the judge asked you</h2><p class="muted">Compare what you said with what a strong answer covers.</p>' +
+          cur.judgeLog.map(function (f) { return '<details class="qa" open><summary>"' + esc(f.q) + '"</summary><p>' + esc(f.tip) + '</p></details>'; }).join('') + '</section>' : '') +
         '<section class="panel" style="margin-top:1.1rem"><h2>Likely judge follow-up questions</h2><p class="muted">Answer each one out loud first, then open it to see what a strong answer covers.</p>' +
           s.followUps.map(function (f, i) { return '<details class="qa"><summary>' + (i + 1) + '. "' + esc(f.q) + '"</summary><p>' + esc(f.tip) + '</p></details>'; }).join('') +
         '</section>';
@@ -291,7 +298,7 @@ window.RolePlay = (function () {
     cur.timer = new U.Countdown(seconds, function (rem) {
       el.textContent = U.fmtTime(rem);
       ring.style.setProperty('--p', (rem / seconds * 100).toFixed(1));
-      if (phase === 'present') cur.presentSpent = seconds - rem;
+      if (phase === 'present') { cur.presentSpent = seconds - rem; maybeAskJudge(rem); }
       if (phase === 'present' && rem <= warnAt && rem > 0) {
         el.classList.add('warn');
         ring.style.setProperty('--ring', 'var(--warn)');
@@ -312,13 +319,71 @@ window.RolePlay = (function () {
     });
   }
 
+  function own(t) { return String(t || '').replace(/\[Judge:[^\]]*\]/g, ' '); }
+  function wordCount() { var el = U.$('#rpResponse'); var v = el ? own(el.value).trim() : ''; return v ? v.split(/\s+/).length : 0; }
   function updateWords() {
     var v = U.$('#rpResponse').value.trim();
-    U.$('#rpWords').textContent = (v ? v.split(/\s+/).length : 0) + ' words';
+    U.$('#rpWords').textContent = wordCount() + ' words';
+    var t = U.$('#rpTerms');
+    if (t) {
+      var used = vocabUsed(v);
+      t.innerHTML = used.length ? '<span>Terms used</span>' + used.map(function (u) { return '<b>' + esc(u) + '</b>'; }).join('') : '<span>Key terms you use will show up here</span>';
+    }
+    if (cur && cur.phase === 'present' && cur.timer) maybeAskJudge(cur.timer.remaining);
+  }
+
+  /* ---------- Judge follow-up questions during the presentation ---------- */
+  function maybeAskJudge(rem) {
+    var j = cur && cur.judge;
+    if (!j || cur.phase !== 'present' || j.open || j.asked >= 3 || !(rem > 30)) return;
+    var total = cur.cfg.presentMin * 60, el = total - rem, w = wordCount();
+    var ready = j.asked === 0
+      ? (el >= total * 0.45 && w >= 40) || (w >= 150 && el >= 45)
+      : (el - j.lastAt >= 75 && w - j.lastWords >= 60) || (w - j.lastWords >= 120 && el - j.lastAt >= 30);
+    if (ready) askJudge();
+  }
+  function askJudge() {
+    var j = cur && cur.judge;
+    if (!j || cur.phase !== 'present') return;
+    var idx = j.order[j.asked % j.order.length], f = cur.s.followUps[idx];
+    j.asked++; j.open = true; j.lastAt = cur.presentSpent || 0; j.lastWords = wordCount();
+    if (!j.log.some(function (x) { return x.q === f.q; })) j.log.push(f);
+    var box = U.$('#rpJudge');
+    var tts = !!window.speechSynthesis && cur.cfg.judgeVoice;
+    box.innerHTML = '<div class="judge-pop" role="alert"><div class="jp-head"><span class="jp-av">J</span><span class="spacer"><b>The judge asks</b><span class="muted small"> · question ' + j.asked + '</span></span>' +
+        (window.speechSynthesis ? '<button class="btn btn-sm btn-ghost" id="jpHear" aria-label="Read the question out loud">' + icon('mic', 'ico-sm') + ' Hear it</button>' : '') + '</div>' +
+      '<p class="jp-q">"' + esc(f.q) + '"</p>' +
+      '<p class="jp-tip hidden" id="jpTip"><strong>A strong answer covers:</strong> ' + esc(f.tip) + '</p>' +
+      '<div class="row jp-actions"><button class="btn btn-sm btn-light" id="jpDone">' + icon('check', 'ico-sm') + ' I answered</button><button class="btn btn-sm" id="jpShow">Show a strong answer</button></div></div>';
+    U.$('#jpDone').addEventListener('click', closeJudge);
+    U.$('#jpShow').addEventListener('click', function () { U.$('#jpTip').classList.remove('hidden'); this.remove(); });
+    var hear = U.$('#jpHear'); if (hear) hear.addEventListener('click', function () { speakJudge(f.q); });
+    var r = U.$('#rpResponse');
+    if (r) { r.value = r.value.replace(/\s*$/, '') + (r.value.trim() ? '\n\n' : '') + '[Judge: ' + f.q + ']\n'; cur.response = r.value; j.lastWords = wordCount(); updateWordsQuiet(); }
+    if (tts) speakJudge(f.q);
+  }
+  function updateWordsQuiet() { var c = U.$('#rpWords'); if (c) c.textContent = wordCount() + ' words'; }
+  function closeJudge() {
+    var j = cur && cur.judge; if (!j) return;
+    j.open = false; j.lastAt = cur.presentSpent || 0; j.lastWords = wordCount();
+    var box = U.$('#rpJudge');
+    if (box) box.innerHTML = '<p class="jp-done">' + icon('check', 'ico-sm') + ' Answered. Keep going. The judge may ask more.</p>';
+  }
+  function speakJudge(text) {
+    if (!window.speechSynthesis) return;
+    try {
+      var wasListening = cur.wantListen;
+      if (wasListening) stopListening();
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = cur.cfg.speechLang || 'en-US'; u.rate = 1;
+      u.onend = function () { if (wasListening && cur && cur.phase === 'present' && !(cur.timer && cur.timer.finished)) startListening(); };
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
   }
 
   function vocabUsed(text) {
-    var t = ' ' + text.toLowerCase().replace(/[^a-z0-9%()\-\s]/g, ' ') + ' ';
+    var t = ' ' + own(text).toLowerCase().replace(/[^a-z0-9%()\-\s]/g, ' ') + ' ';
     var terms = PFL_GLOSSARY.map(function (g) { return g[0].replace(/\s*\(.*\)$/, ''); })
       .concat(['net pay', 'gross pay', 'APR', 'APY', '401(k)', 'W-2', 'W-4', '1099', 'utilization']);
     var seen = {}, out = [];
@@ -424,6 +489,7 @@ window.RolePlay = (function () {
   }
 
   function cleanup() {
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     if (!cur) return;
     if (cur.timer) cur.timer.stop();
     stopListening();
