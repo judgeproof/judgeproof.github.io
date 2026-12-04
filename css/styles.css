@@ -732,3 +732,59 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 @media (max-width: 560px) {
   .rp-roles, .stage-steps { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ----- Shared pages: charcoal + gold polish ----- */
+.btn { box-shadow: none; }
+[data-theme="light"] .btn { box-shadow: none; }
+[data-theme="dark"] .btn:not(.btn-light):not(.btn-gold):not(.btn-ghost):not(.btn-primary):not(.btn-success):not(.btn-warn):not(.btn-danger) { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); }
+.btn:hover { border-color: var(--primary-border); }
+.btn-light, .btn-gold { box-shadow: none; border-color: transparent; }
+.btn-light:hover, .btn-gold:hover { filter: brightness(1.06); border-color: transparent; }
+.btn-primary { background: var(--primary-soft); color: var(--primary-text); border-color: var(--primary-border); }
+.btn:active { transform: translateY(1px); }
+.crumb { color: var(--primary); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .5rem; }
+.crumb a { color: var(--primary); }
+.page-head h1 { letter-spacing: -.025em; }
+.page-head p { color: var(--muted); }
+.section-head h2 { font-size: 1.45rem; letter-spacing: -.01em; }
+
+.seg { border-radius: 999px; padding: 4px; background: var(--surface); }
+[data-theme="dark"] .seg { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
+.seg button, .seg a { border-radius: 999px; padding: .55rem 1.15rem; border: none; }
+.seg [aria-selected="true"], .seg .active { background: var(--btn-light-bg); color: var(--btn-light-text); border: none; }
+[data-theme="light"] .seg [aria-selected="true"], [data-theme="light"] .seg .active { background: var(--text); color: #fff; }
+
+[data-theme="dark"] .filter-bar, [data-theme="dark"] .guide-row, [data-theme="dark"] .q-option, [data-theme="dark"] .fc-face {
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025)); border-color: rgba(255,255,255,.09);
+}
+.filter-bar { border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+[data-theme="dark"] .pill-search input { background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.1); }
+.pill-select select { box-shadow: none; }
+[data-theme="dark"] .pill-select select { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); }
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { background-color: rgba(0,0,0,.25); border-color: rgba(255,255,255,.1); }
+.stepper-track .dot { box-shadow: none; }
+
+.art-card { border-width: 1px; }
+.art-card .art { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tc) 14%, transparent), transparent 70%); }
+.art-card .ac-body { background: transparent; border-top-color: rgba(255,255,255,.06); }
+[data-theme="light"] .art-card .ac-body { border-top-color: var(--border-soft); }
+.art-card:hover { box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+
+[data-theme] .resume { background: var(--hero); color: #fff; border: 1px solid rgba(233,194,122,.28); box-shadow: inset 0 1px 0 rgba(255,235,200,.08), 0 14px 40px rgba(0,0,0,.4); }
+[data-theme] .resume .eyebrow { color: var(--gold); letter-spacing: .1em; text-transform: uppercase; font-size: .75rem; }
+.resume p { color: #E9D9B8; }
+.resume .art-mini { background: rgba(0,0,0,.2); border-radius: 16px; padding: .4rem; }
+
+.icon-badge { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+.tile .ti { background: var(--primary-soft); color: var(--primary); }
+.stat-card { border-radius: var(--radius-lg); }
+.progress > span { background: var(--primary); }
+.guide-row { border-width: 1px; border-radius: 20px; }
+.guide-row .gr-art { background: color-mix(in srgb, var(--tc) 12%, transparent); }
+.q-option { border-width: 1px; border-radius: 18px; }
+.q-option .letter { border-radius: 50%; }
+.fc-face { border-width: 1px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+[data-theme="dark"] .fc-front { background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--tc) 16%, transparent), rgba(255,255,255,.03) 70%), #141418; }
+[data-theme="dark"] .fc-back { background: radial-gradient(120% 80% at 50% 0%, rgba(233,194,122,.16), rgba(255,255,255,.03) 70%), #141418; border-color: rgba(233,194,122,.3); }
+.pct-badge { border-radius: 999px; }
+.chip { letter-spacing: .02em; }

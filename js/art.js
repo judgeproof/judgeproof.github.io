@@ -1,15 +1,15 @@
 /* Topic colors, line-art illustrations, a small icon set, and user settings. */
 window.Art = (function () {
   var COLORS = {
-    income: '#4ea1ff',
-    budgeting: '#a78bfa',
-    saving: '#3ddc97',
-    investing: '#2dd4bf',
-    credit: '#f6bd27',
-    insurance: '#ff8a7a',
-    taxes: '#fb9a4b'
+    income: '#E2B45E',
+    budgeting: '#E0958C',
+    saving: '#7FC294',
+    investing: '#7DB3CB',
+    credit: '#C29BDB',
+    insurance: '#E8996A',
+    taxes: '#C4B77A'
   };
-  function color(topic) { return COLORS[topic] || '#4ea1ff'; }
+  function color(topic) { return COLORS[topic] || '#E2B45E'; }
 
   function grid(c) {
     var g = '';
