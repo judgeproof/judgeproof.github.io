@@ -1002,3 +1002,6 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 @keyframes fbIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .reduce-motion .feedback, .reduce-motion .q-option.correct { animation: none; }
 @media (prefers-reduced-motion: reduce) { .feedback, .q-option.correct, .qz-glow-ok, .qz-glow-no { animation: none; } }
+.ico-snd-off { display: none; }
+.muted .ico-snd-on { display: none; }
+.muted .ico-snd-off { display: block; }

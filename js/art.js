@@ -111,7 +111,7 @@ window.Art = (function () {
 
 /* User settings with defaults. */
 window.Settings = (function () {
-  var DEFAULTS = { name: '', prepMin: 10, presentMin: 10, warnMin: 2, speechLang: 'en-US', reduceMotion: false, autoAdvance: true, eventDate: '', judgeVoice: true, voiceName: '' };
+  var DEFAULTS = { name: '', prepMin: 10, presentMin: 10, warnMin: 2, speechLang: 'en-US', reduceMotion: false, autoAdvance: true, eventDate: '', judgeVoice: true, voiceName: '', sound: true, soundVol: 0.6 };
   function get() {
     var s = Store.get('settings', {}) || {};
     var out = {};

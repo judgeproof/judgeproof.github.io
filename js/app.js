@@ -144,6 +144,7 @@ window.App = (function () {
 
     U.$all('[data-plan]').forEach(function (cb) {
       cb.addEventListener('change', function () {
+        Sfx.play(cb.checked ? 'check' : 'uncheck');
         var d = Store.get('plan.' + tk, {}) || {};
         if (cb.checked) d[cb.getAttribute('data-plan')] = true; else delete d[cb.getAttribute('data-plan')];
         Store.set('plan.' + tk, d);
@@ -155,7 +156,7 @@ window.App = (function () {
     if (sv) sv.addEventListener('click', function () {
       var v = U.$('#evDate').value;
       if (!v) { U.toast('Pick a date first'); return; }
-      Settings.set({ eventDate: v }); dashboard(); U.toast('Event date saved');
+      Settings.set({ eventDate: v }); Sfx.play('save'); dashboard(); U.toast('Event date saved');
     });
     var ed = U.$('#evEdit');
     if (ed) ed.addEventListener('click', function () { Settings.set({ eventDate: '' }); dashboard(); var d = U.$('#evDate'); if (d) d.focus(); });
@@ -230,6 +231,8 @@ window.App = (function () {
         setting('Presentation time (minutes)', 'Real events allow up to 10 minutes.', '<input type="number" id="sPresent" min="1" max="30" value="' + s.presentMin + '">') +
         setting('Warning at (minutes left)', 'When the "wrap it up" alert appears.', '<input type="number" id="sWarn" min="1" max="10" value="' + s.warnMin + '">') +
         setting('Start presenting when prep ends', 'Moves you to the presentation automatically, like the real event.', sw('sAuto', s.autoAdvance)) +
+        setting('Sound effects', 'Chimes for right and wrong answers, card flips, timers and more.', sw('sSound', s.sound !== false)) +
+        setting('Sound volume', 'How loud the sound effects are.', '<div class="row" style="gap:.6rem"><input type="range" id="sVol" min="0" max="100" step="5" value="' + Math.round((typeof s.soundVol === 'number' ? s.soundVol : 0.6) * 100) + '" aria-label="Sound volume" style="width:160px;min-height:0;padding:0"><button class="btn btn-sm" id="sSoundTest">' + icon('play', 'ico-sm') + ' Test</button></div>') +
         setting('Judge reads questions aloud', 'During your presentation the judge asks follow-up questions. Turn this on to hear them spoken.', sw('sVoice', s.judgeVoice)) +
         setting('Judge voice', 'Voices marked Natural or Online sound the most human. Edge and Chrome have the best ones.', '<div class="row" style="gap:.5rem"><div class="pill-select"><select id="sVoiceName" aria-label="Judge voice"><option value="">Best available</option></select></div><button class="btn btn-sm" id="sVoiceTest">' + icon('play', 'ico-sm') + ' Preview</button></div>') +
         setting('Speech-to-text language', 'Used by the mic in the Speak tab.', '<div class="pill-select"><select id="sLang">' +
@@ -251,6 +254,8 @@ window.App = (function () {
         warnMin: clamp(U.$('#sWarn').value, 1, 10, 2),
         autoAdvance: U.$('#sAuto').checked,
         judgeVoice: U.$('#sVoice').checked,
+        sound: U.$('#sSound').checked,
+        soundVol: (+U.$('#sVol').value || 0) / 100,
         voiceName: U.$('#sVoiceName').value,
         reduceMotion: U.$('#sMotion').checked,
         speechLang: U.$('#sLang').value
@@ -270,11 +275,13 @@ window.App = (function () {
     };
     fillVoices();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = fillVoices;
+    U.$('#sSoundTest').addEventListener('click', function () { Sfx.play('correct'); setTimeout(function () { Sfx.play('wrong'); }, 600); });
+    U.$('#sSound').addEventListener('change', function () { setTimeout(syncSound, 0); });
     U.$('#sVoiceTest').addEventListener('click', function () {
       if (!Voice.supported) { U.toast('This browser cannot speak text'); return; }
       Voice.speak('Hi, thanks for meeting with me. I have a couple of questions about my budget.', { lang: U.$('#sLang').value, voice: U.$('#sVoiceName').value });
     });
-    ['#sAuto', '#sVoice', '#sVoiceName', '#sMotion', '#sLang'].forEach(function (id) { U.$(id).addEventListener('change', function () { save(); U.toast('Saved'); }); });
+    ['#sAuto', '#sVoice', '#sVoiceName', '#sSound', '#sVol', '#sMotion', '#sLang'].forEach(function (id) { U.$(id).addEventListener('change', function () { save(); U.toast('Saved'); }); });
     U.$('#sDark').addEventListener('change', function (e) { setTheme(e.target.checked ? 'dark' : 'light'); });
     U.$('#sDefaults').addEventListener('click', function () {
       var d = Settings.DEFAULTS;
@@ -427,6 +434,23 @@ window.App = (function () {
   }
   collapseBtn.addEventListener('click', function () { setCollapsed(!document.documentElement.classList.contains('sb-collapsed')); });
   setCollapsed(document.documentElement.classList.contains('sb-collapsed'));
+
+  var soundBtn = document.getElementById('soundBtn');
+  function syncSound() {
+    var onS = Settings.get().sound !== false;
+    document.documentElement.classList.toggle('muted', !onS);
+    soundBtn.setAttribute('aria-pressed', String(onS));
+    soundBtn.setAttribute('aria-label', onS ? 'Turn sound off' : 'Turn sound on');
+    document.getElementById('soundLabel').textContent = onS ? 'Sound on' : 'Sound off';
+    var ss = document.getElementById('sSound'); if (ss) ss.checked = onS;
+  }
+  soundBtn.addEventListener('click', function () {
+    var onS = Settings.get().sound === false;
+    Settings.set({ sound: onS }); syncSound();
+    if (onS) Sfx.play('check');
+    U.toast(onS ? 'Sound on' : 'Sound off');
+  });
+  syncSound();
 
   var themeBtn = document.getElementById('themeBtn');
   function setTheme(t) {

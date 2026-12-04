@@ -127,6 +127,7 @@ window.Flashcards = (function () {
     var left = pool.length - done, seen = state.got + state.learn;
     var sc = t !== 'all' ? PFL_SCENARIOS.filter(function (x) { return x.topic === t; })[0] : null;
     U.$('#fcPos').textContent = 'Deck complete';
+    setTimeout(function () { Sfx.play('complete'); }, 150);
     var next = [
       [t === 'all' ? '#/quizzes/mixed' : '#/quizzes/' + t, 'list', '', 'Take the quiz', t === 'all' ? '15 mixed questions' : PFL_QUIZZES[t].length + ' ' + setName + ' questions'],
       [sc ? '#/roleplays/' + sc.id : '#/roleplays/random', 'mic', 'gold', 'Practice a role-play', sc ? sc.title : 'A random timed scenario'],
@@ -160,9 +161,10 @@ window.Flashcards = (function () {
   }
 
   function flip() {
-    state.flipped = !state.flipped;
     var card = U.$('#fcCard');
     if (!card) return;
+    state.flipped = !state.flipped;
+    Sfx.play('flip');
     card.classList.toggle('flipped', state.flipped);
     card.setAttribute('aria-pressed', String(state.flipped));
     U.$('.fc-back').setAttribute('aria-hidden', String(!state.flipped));
@@ -199,6 +201,7 @@ window.Flashcards = (function () {
   function move(d, kind) {
     if (!state.deck.length || busy || state.done) return;
     var finishing = d > 0 && state.index === state.deck.length - 1;
+    if (!kind) Sfx.play('swipe');
     leave(kind || (d < 0 ? 'prev' : 'next'), function () {
       if (finishing) { state.done = true; state.flipped = false; draw(); return; }
       state.index = (state.index + d + state.deck.length) % state.deck.length;
@@ -211,6 +214,7 @@ window.Flashcards = (function () {
     if (!state.deck.length || busy || state.done) return;
     var c = state.deck[state.index], m = mastered(), i = m.indexOf(c.id);
     if (got) state.got++; else state.learn++;
+    Sfx.play(got ? 'got' : 'learn');
     if (got && i === -1) m.push(c.id);
     if (!got && i !== -1) m.splice(i, 1);
     setMastered(m);

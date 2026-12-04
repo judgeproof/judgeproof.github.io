@@ -160,7 +160,7 @@ window.RolePlay = (function () {
           '<li><b>Prep</b><span>' + cfg.prepMin + ' min to plan and take notes</span></li>' +
           '<li><b>Present</b><span>Speak or type to the judge, ' + cfg.presentMin + ' min</span></li>' +
           '<li><b>Review</b><span>Score your goals and practice follow-ups</span></li></ol>';
-      U.$('#rpStart').addEventListener('click', function () { setPhase('prep'); });
+      U.$('#rpStart').addEventListener('click', function () { Sfx.play('start'); setPhase('prep'); });
     }
 
     if (p === 'prep') {
@@ -174,6 +174,7 @@ window.RolePlay = (function () {
       U.$('#rpNotes').addEventListener('input', function (e) { Store.set('rpNotes.' + s.id, e.target.value); });
       U.$('#rpToPresent').addEventListener('click', function () { setPhase('present'); });
       startTimer(cfg.prepMin * 60, function () {
+        Sfx.play('timeup');
         if (cfg.autoAdvance) { U.toast('Prep time is up. Time to present!'); setPhase('present'); }
         else { U.$('#rpWarn').innerHTML = '<div class="alert alert-warn" role="alert">Prep time is up. Start presenting when you\'re ready.</div>'; }
       });
@@ -229,6 +230,7 @@ window.RolePlay = (function () {
       judgeOpen();
       startTimer(cfg.presentMin * 60, function () {
         U.$('#rpTimer').classList.add('over');
+        Sfx.play('timeup');
         U.$('#rpWarn').innerHTML = '<div class="alert alert-danger" role="alert">⏰ Time is up! In the real event the judge would stop you here. Wrap up and press "Finish &amp; review".</div>';
         stopListening();
       });
@@ -259,9 +261,11 @@ window.RolePlay = (function () {
         '<section class="panel" style="margin-top:1.1rem"><h2>Likely judge follow-up questions</h2><p class="muted">Answer each one out loud first, then open it to see what a strong answer covers.</p>' +
           s.followUps.map(function (f, i) { return '<details class="qa"><summary>' + (i + 1) + '. "' + esc(f.q) + '"</summary><p>' + esc(f.tip) + '</p></details>'; }).join('') +
         '</section>';
+      U.$all('#rpGoalList input').forEach(function (cb) { cb.addEventListener('change', function () { Sfx.play(cb.checked ? 'check' : 'uncheck'); }); });
       var updateScore = function () { var n = U.$all('#rpGoalList input:checked').length; U.$('#rpScore').textContent = n + '/4'; return n; };
       U.$all('#rpGoalList input').forEach(function (cb) { cb.addEventListener('change', updateScore); });
       U.$('#rpSave').addEventListener('click', function () {
+        Sfx.play('save');
         var n = updateScore();
         var h = history(), prev = h[s.id];
         h[s.id] = { best: Math.max(n, prev ? prev.best : 0), last: n, date: new Date().toISOString().slice(0, 10), tries: (prev ? prev.tries : 0) + 1 };
@@ -305,6 +309,7 @@ window.RolePlay = (function () {
         ring.style.setProperty('--ring', 'var(--warn)');
         if (!cur.warned) {
           cur.warned = true;
+          Sfx.play('warn');
           U.$('#rpWarn').innerHTML = '<div class="alert alert-warn" role="alert">⚠️ ' + cur.cfg.warnMin + ' minute' + (cur.cfg.warnMin === 1 ? '' : 's') + ' left! Start wrapping up and move to your closing.</div>';
         }
       }
@@ -347,6 +352,7 @@ window.RolePlay = (function () {
   }
   function judgeOpen() {
     var line = (window.PFL_JUDGE_OPENERS || {})[cur.s.id] || 'Hi, thanks for meeting with me. Can you help me figure this out?';
+    Sfx.play('ding');
     U.$('#rpJudge').innerHTML = judgeCard('opens the role-play', line,
       '<p class="jp-tip">Greet them, introduce yourself in role, then work through your goals. When you finish, press <strong>I\'m done presenting</strong> and the judge will ask two questions, just like the real event.</p>');
     bindHear(line);
@@ -360,6 +366,7 @@ window.RolePlay = (function () {
     var f = j.qs[j.qi];
     var say = (cutIn && j.qi === 0 ? 'Sorry to cut in. I have a couple of questions before we finish. ' : (j.qi === 0 ? 'Thanks, that\'s helpful. I have a couple of questions. ' : '')) + f.q;
     if (j.log.indexOf(f) === -1) j.log.push(f);
+    Sfx.play('ding');
     U.$('#rpJudge').innerHTML = judgeCard('question ' + (j.qi + 1) + ' of 2', say,
       '<p class="jp-tip hidden" id="jpTip"><strong>A strong answer covers:</strong> ' + esc(f.tip) + '</p>' +
       '<div class="row jp-actions"><button class="btn btn-sm btn-light" id="jpDone">' + icon('check', 'ico-sm') + ' I answered</button><button class="btn btn-sm" id="jpShow">Peek at a strong answer</button></div>');
@@ -373,6 +380,7 @@ window.RolePlay = (function () {
   function judgeClose() {
     var j = cur.judge; j.step = 'closed';
     var line = 'Thank you so much. That really helps, and I feel a lot better about what to do next. I appreciate your time.';
+    Sfx.play('complete');
     U.$('#rpJudge').innerHTML = judgeCard('closes the role-play', line, '<p class="jp-tip">Role-play complete. Thank the judge, then press <strong>Finish &amp; review</strong> to score yourself.</p>');
     bindHear(line);
     addLine(line);
@@ -480,6 +488,7 @@ window.RolePlay = (function () {
   function micUI(on) {
     var btn = U.$('#rpMic');
     if (!btn) return;
+    if (btn.classList.contains('listening') !== on) Sfx.play(on ? 'micOn' : 'micOff');
     btn.classList.toggle('listening', on);
     btn.setAttribute('aria-pressed', String(on));
     btn.setAttribute('aria-label', on ? 'Stop speech to text' : 'Start speech to text');

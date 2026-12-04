@@ -144,6 +144,8 @@ window.Quiz = (function () {
       if (j === q.answer) { b.classList.add('correct'); b.setAttribute('aria-label', 'Correct answer: ' + q.options[j]); }
       else if (j === i) { b.classList.add('wrong'); b.setAttribute('aria-label', 'Your answer, incorrect: ' + q.options[j]); }
     });
+    Sfx.play(ok ? 'correct' : 'wrong');
+    if (ok && run.streak >= 3) Sfx.play('streak');
     celebrate(ok, U.$all('.q-option')[i]);
     U.$('#qzFeedback').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + '"><strong>' +
       (ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + LETTERS[q.answer] + ': ' + esc(q.options[q.answer])) + '</strong>' + esc(q.src.x) + '</div>';
@@ -205,6 +207,7 @@ window.Quiz = (function () {
 
   function finish() {
     var total = run.qs.length, pct = Math.round(run.correct / total * 100);
+    Sfx.play(pct >= 70 ? 'complete' : 'okay');
     var saveKey = run.isRetry ? null : run.key;
     if (saveKey) {
       var sc = scores(), prev = sc[saveKey];

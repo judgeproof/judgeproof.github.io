@@ -103,6 +103,7 @@ window.Cram = (function () {
     count();
     U.$all('[data-cram]').forEach(function (cb) {
       cb.addEventListener('change', function () {
+        Sfx.play(cb.checked ? 'check' : 'uncheck');
         var d = Store.get('cram.' + tk, {}) || {};
         if (cb.checked) d[cb.getAttribute('data-cram')] = true; else delete d[cb.getAttribute('data-cram')];
         Store.set('cram.' + tk, d);
@@ -131,7 +132,9 @@ window.Cram = (function () {
     U.$('#drStart').addEventListener('click', function () {
       stopDrill();
       U.$('#drStart').disabled = true;
+      Sfx.play('start');
       drillTimer = new U.Countdown(30, function (rem) { U.$('#drTime').textContent = U.fmtTime(rem); }, function () {
+        Sfx.play('ding');
         U.$('#drTime').classList.add('over');
         U.$('#drTip').classList.remove('hidden');
         answered++; U.$('#drCount').textContent = answered + ' answered';
