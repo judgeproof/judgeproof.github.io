@@ -106,7 +106,7 @@ window.Art = (function () {
 
 /* User settings with defaults. */
 window.Settings = (function () {
-  var DEFAULTS = { name: '', prepMin: 10, presentMin: 10, warnMin: 2, speechLang: 'en-US', reduceMotion: false, autoAdvance: true };
+  var DEFAULTS = { name: '', prepMin: 10, presentMin: 10, warnMin: 2, speechLang: 'en-US', reduceMotion: false, autoAdvance: true, eventDate: '' };
   function get() {
     var s = Store.get('settings', {}) || {};
     var out = {};

@@ -35,71 +35,121 @@ window.App = (function () {
     return s + '</div>';
   }
 
-  /* ---------- Dashboard ---------- */
+  /* ---------- Dashboard (bento) ---------- */
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function daysUntil(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return null;
+    var p = iso.split('-'), t = new Date(+p[0], +p[1] - 1, +p[2]), n = new Date();
+    n = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((t - n) / 86400000);
+  }
+  function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
+
   function dashboard() {
     var st = stats();
-    var name = Settings.get().name;
-    var nQ = Object.keys(PFL_QUIZZES).reduce(function (n, k) { return n + PFL_QUIZZES[k].length; }, 0);
+    var set = Settings.get();
+    var name = set.name;
+    var keys = Object.keys(PFL_TOPICS);
+    var sc = Store.get('quizScores', {}) || {};
     var next = PFL_SCENARIOS.filter(function (s) { return !st.history[s.id]; })[0] || PFL_SCENARIOS[0];
-    var segOn = Math.round(st.mastered / PFL_FLASHCARDS.length * 12);
+    // Quiz pick for today's plan: an untried topic first, else the lowest best score.
+    var qTopic = keys.filter(function (k) { return !sc[k]; })[0] ||
+      keys.slice().sort(function (a, b) { return sc[a].best - sc[b].best; })[0];
+    var left = PFL_FLASHCARDS.length - st.mastered;
+    var tk = todayKey();
+    var done = Store.get('plan.' + tk, {}) || {};
+    var plan = [
+      { id: 'fc', href: '#/flashcards', title: left ? 'Review flashcards' : 'Flashcard refresher', sub: (left ? left + ' still learning' : 'All mastered') + ' · about 8 min' },
+      { id: 'qz', href: '#/quizzes/' + qTopic, title: 'Quiz: ' + PFL_TOPICS[qTopic], sub: PFL_QUIZZES[qTopic].length + ' questions · about 7 min' },
+      { id: 'rp', href: '#/roleplays/' + next.id, title: 'Role-play: ' + next.title, sub: 'About 20 min · timed like the event' }
+    ];
+    var firstOpen = plan.filter(function (p) { return !done[p.id]; })[0];
 
-    var topicCards = Object.keys(PFL_TOPICS).map(function (k) {
+    var days = daysUntil(set.eventDate);
+    var countdown = days === null
+      ? '<span class="bt-label">Competition countdown</span><p class="bt-title" style="color:#fff">Set your event date</p>' +
+        '<div class="date-set"><label class="sr-only" for="evDate">Event date</label><input type="date" id="evDate"><button class="btn btn-sm btn-light" id="evSave">Save</button></div>'
+      : '<span class="bt-label">Competition countdown</span>' +
+        '<p class="bt-big">' + (days < 0 ? 'Done' : days) + (days >= 0 ? '<small> ' + (days === 1 ? 'day' : 'days') + '</small>' : '') + '</p>' +
+        '<span class="bt-foot">' + esc(new Date(set.eventDate + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + ' · <button class="linkish" id="evEdit">change</button></span>';
+
+    // Last 8 practiced role-plays by date.
+    var recent = PFL_SCENARIOS.filter(function (s) { return st.history[s.id]; })
+      .sort(function (a, b) { return (st.history[a.id].date || '').localeCompare(st.history[b.id].date || ''); }).slice(-8);
+    var bars = '';
+    for (var i = 0; i < 8; i++) {
+      var r = recent[i];
+      if (r) { var v = st.history[r.id].last; bars += '<i class="' + (i >= recent.length - 2 ? 'hi' : '') + '" style="height:' + Math.max(v / 4 * 100, 6) + '%" title="' + esc(r.title) + ': ' + v + '/4"></i>'; }
+      else bars += '<i class="empty" style="height:12%"></i>';
+    }
+    var avg = recent.length ? (recent.reduce(function (n, r) { return n + st.history[r.id].last; }, 0) / recent.length).toFixed(1) : null;
+    var best = recent.slice().sort(function (a, b) { return st.history[b.id].best - st.history[a.id].best; })[0];
+
+    var term = PFL_GLOSSARY[Math.floor(Date.now() / 86400000) % PFL_GLOSSARY.length];
+
+    var topicCards = keys.map(function (k) {
       var t = st.topics[k];
-      return '<a class="art-card" style="--tc:' + Art.color(k) + '" href="#/guides/' + k + '">' +
-        '<div class="ac-top"><span class="chip chip-alt">' + t.pct + '% ready</span><span class="ac-count">' + t.cards + ' cards</span></div>' +
-        '<div class="art">' + Art.topicArt(k) + '</div>' +
-        '<div class="ac-body"><h3>' + esc(PFL_TOPICS[k]) + '</h3><div class="progress green" aria-hidden="true"><span style="width:' + t.pct + '%"></span></div></div></a>';
+      return '<a class="bt topic-card" href="#/guides/' + k + '"><span class="tc-top"><strong>' + esc(PFL_TOPICS[k]) + '</strong><span>' + t.pct + '%</span></span>' +
+        '<span class="tc-sub">' + t.mastered + '/' + t.cards + ' cards · ' + (t.quiz === null ? 'no quiz yet' : 'quiz best ' + t.quiz + '%') + '</span>' +
+        '<span class="thin" aria-hidden="true"><span style="width:' + t.pct + '%"></span></span></a>';
+    }).join('');
+
+    var lib = PFL_SCENARIOS.slice(0, 6).map(function (s) {
+      var h = st.history[s.id];
+      return '<li><span class="t">' + esc(s.title) + '</span><span class="m">' + esc(U.topicName(s.topic)) + '</span><span class="m">' + esc(s.level) + '</span>' +
+        '<span class="m keep">' + (h ? 'Best ' + h.best + '/4' : 'Not tried') + '</span><a class="go" href="#/roleplays/' + s.id + '" aria-label="Start ' + esc(s.title) + '">Start</a></li>';
     }).join('');
 
     main.innerHTML =
-      '<div class="page-head"><div class="ph-text"><h1>' + (name ? 'Hey, ' + esc(name) : 'Dashboard') + '</h1>' +
-        '<p>Practice Personal Financial Literacy role-plays, then lock in the concepts.</p></div>' +
-        '<div class="ph-actions"><a class="btn" href="#/progress">' + icon('chart', 'ico-sm') + ' Your progress</a></div></div>' +
+      '<h1 class="dash-hello">' + greeting() + (name ? ', ' + esc(name) : '') + '</h1>' +
+      '<div class="bento">' +
+        '<section class="bt bt-plan" aria-labelledby="planH">' +
+          '<div class="bt-head"><h2 id="planH">Today\'s plan</h2><span class="muted small">About 35 min</span></div>' +
+          plan.map(function (p) {
+            return '<div class="plan-item' + (done[p.id] ? ' done' : '') + '"><input type="checkbox" data-plan="' + p.id + '" aria-label="Mark done: ' + esc(p.title) + '"' + (done[p.id] ? ' checked' : '') + '>' +
+              '<a href="' + p.href + '"><strong>' + esc(p.title) + '</strong><span>' + esc(p.sub) + '</span></a></div>';
+          }).join('') +
+          (firstOpen ? '<a class="plan-go" href="' + firstOpen.href + '">' + (Object.keys(done).length ? 'Continue plan' : 'Start plan') + icon('arrow', 'ico-sm') + '</a>'
+                     : '<p class="plan-go" style="cursor:default">' + icon('check', 'ico-sm') + ' Plan done for today</p>') +
+        '</section>' +
+        '<section class="bt bt-hero" aria-label="Competition countdown">' + countdown + '</section>' +
+        '<section class="bt" aria-label="Event readiness"><span class="bt-label">Event readiness</span>' +
+          '<div class="ring" style="--p:' + st.overall + '" role="img" aria-label="' + st.overall + '% ready"><span>' + st.overall + '%</span></div>' +
+          '<span class="bt-foot">Cards, quizzes and role-plays</span></section>' +
+        '<section class="bt bt-gold" aria-label="Term of the day"><span class="bt-label">Term of the day</span>' +
+          '<p class="bt-title" style="font-size:1.45rem">' + esc(term[0]) + '</p><span class="small" style="color:var(--text-2);line-height:1.5">' + esc(term[1]) + '</span>' +
+          '<a href="#/info/glossary" style="margin-top:auto;font-weight:700">Open glossary</a></section>' +
+        '<section class="bt" aria-label="Flashcards"><span class="bt-label">Flashcards</span>' +
+          '<p class="bt-big" style="font-size:2.8rem">' + left + '</p><span class="small muted">still learning of ' + PFL_FLASHCARDS.length + '</span>' +
+          '<a class="pill-link" href="#/flashcards">Review now</a></section>' +
+        '<section class="bt bt-wide" aria-labelledby="scoreH"><div class="bt-head"><h2 id="scoreH" style="font-size:1.1rem">Role-play scores</h2><span class="muted small">Goals covered, last 8</span></div>' +
+          '<div class="bars" role="img" aria-label="' + (recent.length ? 'Goals covered in your last ' + recent.length + ' role-plays' : 'No role-plays yet') + '">' + bars + '</div>' +
+          '<span class="bt-foot">' + (avg ? 'Average ' + avg + ' / 4 · best: ' + esc(best.title) : 'Finish a role-play to see your scores here') + '</span></section>' +
+        '<a class="bt" href="#/quizzes/mixed"><span class="bt-icon">' + icon('shuffle') + '</span><span class="bt-tile-title">Mixed quiz</span><span class="small muted">15 random questions</span></a>' +
+        '<a class="bt" href="#/guides/all/cheat"><span class="bt-icon gold">' + icon('print') + '</span><span class="bt-tile-title">Cheat sheet</span><span class="small muted">One printable page</span></a>' +
+      '</div>' +
+      '<section class="dash-section" aria-labelledby="topicsH"><div class="bt-head"><h2 id="topicsH">Topics</h2><a href="#/guides" style="font-weight:700">Study guides</a></div>' +
+        '<div class="topic-grid">' + topicCards + '</div></section>' +
+      '<section class="dash-section" aria-labelledby="libH"><div class="bt-head"><h2 id="libH">Role-play library</h2><a href="#/roleplays" style="font-weight:700">All ' + PFL_SCENARIOS.length + ' scenarios</a></div>' +
+        '<ul class="rp-lib">' + lib + '</ul></section>';
 
-      '<section class="panel" aria-labelledby="readyH">' +
-        '<div class="row" style="gap:1rem;margin-bottom:1.3rem"><span class="icon-badge">' + icon('chart') + '</span>' +
-          '<div class="spacer"><h2 id="readyH" style="margin:0">Event readiness</h2><p class="muted" style="margin:0">' + PFL_FLASHCARDS.length + ' cards · ' + nQ + ' questions · ' + PFL_SCENARIOS.length + ' role-plays</p></div>' +
-          '<a class="btn btn-ghost btn-sm" href="#/info" aria-label="How a role-play works">' + icon('help', 'ico-sm') + '</a></div>' +
-        '<div class="grid-3">' +
-          '<div class="stat-card"><div class="stat-label">' + icon('checkCircle') + ' Cards mastered</div>' +
-            '<div class="row"><div class="stat-value">' + st.mastered + '<small>/ ' + PFL_FLASHCARDS.length + '</small></div><span class="spacer"></span><span class="pct-badge">' + st.fcPct + '%</span></div>' +
-            segbar(12, segOn) + '<div class="stat-foot">' + (PFL_FLASHCARDS.length - st.mastered) + ' cards to go</div></div>' +
-          '<div class="stat-card"><div class="stat-label blue">' + icon('target') + ' Quiz accuracy</div>' +
-            (st.qAvg === null ? '<div class="stat-value text">Not yet</div>' : '<div class="stat-value">' + st.qAvg + '<small>%</small></div>') +
-            '<div class="progress" aria-hidden="true"><span style="width:' + (st.qAvg || 0) + '%"></span></div>' +
-            '<div class="stat-foot">' + (st.qTaken ? 'Best scores across ' + st.qTaken + ' of 7 topics' : 'No quiz results yet') + '</div></div>' +
-          '<div class="stat-card"><div class="stat-label gold">' + icon('flag') + ' Role-plays done</div>' +
-            '<div class="stat-value">' + st.rpDone + '<small>/ ' + PFL_SCENARIOS.length + '</small></div>' +
-            '<div class="dots" aria-hidden="true">' + PFL_SCENARIOS.map(function (s) { return '<i class="' + (st.history[s.id] ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
-            '<div class="stat-foot">4 goals scored per role-play</div></div>' +
-        '</div>' +
-        '<div class="level-row">' + ['Beginner', 'Intermediate', 'Advanced'].map(function (lv) {
-          var all = PFL_SCENARIOS.filter(function (s) { return s.level === lv; });
-          var d = all.filter(function (s) { return st.history[s.id]; }).length;
-          return '<div><div class="lv-head"><span>' + lv + ' role-plays</span><span>' + d + '/' + all.length + '</span></div><div class="progress gold"><span style="width:' + (all.length ? d / all.length * 100 : 0) + '%"></span></div></div>';
-        }).join('') + '</div>' +
-      '</section>' +
-
-      '<section class="resume" style="--tc:' + Art.color(next.topic) + '">' +
-        '<div class="art-mini">' + Art.topicArt(next.topic) + '</div>' +
-        '<div class="rs-text"><div class="eyebrow">' + (st.rpDone ? 'Up next' : 'Start here') + ' · ' + esc(U.topicName(next.topic)) + ' · ' + esc(next.level) + '</div>' +
-          '<h2>' + esc(next.title) + '</h2><p>' + esc(next.judge) + '</p></div>' +
-        '<a class="btn btn-gold btn-lg" href="#/roleplays/' + next.id + '">' + icon('play', 'ico-sm') + ' Start ' + icon('arrow', 'ico-sm') + '</a>' +
-      '</section>' +
-
-      '<div class="section-head"><div><h2>Study by topic</h2><p>Readiness mixes flashcards mastered and your best quiz score.</p></div><span class="spacer"></span><a class="btn btn-sm" href="#/guides">All guides</a></div>' +
-      '<div class="grid">' + topicCards + '</div>' +
-
-      '<div class="section-head"><h2>Quick practice</h2></div>' +
-      '<div class="grid-3">' +
-        quick('#/roleplays/random', 'mic', 'gold', 'Random role-play', 'Full timed run with a judge persona') +
-        quick('#/quizzes/mixed', 'shuffle', '', 'Mixed quiz', '15 questions from every topic') +
-        quick('#/flashcards', 'cards', 'green', 'Flashcards', 'Pick up where you left off') +
-        quick('#/guides/all/cheat', 'print', '', 'Cheat sheet', 'One printable page, all topics') +
-      '</div>';
-  }
-  function quick(href, ic, cls, title, text) {
-    return '<a class="tile" href="' + href + '"><span class="ti ' + cls + '">' + icon(ic) + '</span><span><h3>' + title + '</h3><p>' + text + '</p></span></a>';
+    U.$all('[data-plan]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        var d = Store.get('plan.' + tk, {}) || {};
+        if (cb.checked) d[cb.getAttribute('data-plan')] = true; else delete d[cb.getAttribute('data-plan')];
+        Store.set('plan.' + tk, d);
+        dashboard();
+        var again = U.$('[data-plan="' + cb.getAttribute('data-plan') + '"]'); if (again) again.focus();
+      });
+    });
+    var sv = U.$('#evSave');
+    if (sv) sv.addEventListener('click', function () {
+      var v = U.$('#evDate').value;
+      if (!v) { U.toast('Pick a date first'); return; }
+      Settings.set({ eventDate: v }); dashboard(); U.toast('Event date saved');
+    });
+    var ed = U.$('#evEdit');
+    if (ed) ed.addEventListener('click', function () { Settings.set({ eventDate: '' }); dashboard(); var d = U.$('#evDate'); if (d) d.focus(); });
   }
 
   /* ---------- Event info + glossary ---------- */
@@ -357,7 +407,7 @@ window.App = (function () {
     themeBtn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
     document.getElementById('themeLabel').textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#0d1420' : '#f3f6fb');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#060D20' : '#f3f6fb');
     Store.set('theme', t);
     var sd = document.getElementById('sDark');
     if (sd) sd.checked = t === 'dark';
