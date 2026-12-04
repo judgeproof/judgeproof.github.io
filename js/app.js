@@ -89,19 +89,25 @@ window.App = (function () {
 
     var topicCards = keys.map(function (k) {
       var t = st.topics[k];
-      return '<a class="bt topic-card" href="#/guides/' + k + '"><span class="tc-top"><strong>' + esc(PFL_TOPICS[k]) + '</strong><span>' + t.pct + '%</span></span>' +
+      return '<a class="bt topic-card" style="--tc:' + Art.color(k) + '" href="#/guides/' + k + '"><span class="tc-top"><strong>' + esc(PFL_TOPICS[k]) + '</strong><span>' + t.pct + '%</span></span>' +
         '<span class="tc-sub">' + t.mastered + '/' + t.cards + ' cards · ' + (t.quiz === null ? 'no quiz yet' : 'quiz best ' + t.quiz + '%') + '</span>' +
         '<span class="thin" aria-hidden="true"><span style="width:' + t.pct + '%"></span></span></a>';
     }).join('');
 
     var lib = PFL_SCENARIOS.slice(0, 6).map(function (s) {
       var h = st.history[s.id];
-      return '<li><span class="t">' + esc(s.title) + '</span><span class="m">' + esc(U.topicName(s.topic)) + '</span><span class="m">' + esc(s.level) + '</span>' +
+      return '<li style="--tc:' + Art.color(s.topic) + '"><span class="t">' + esc(s.title) + '</span><span class="m">' + esc(U.topicName(s.topic)) + '</span><span class="m">' + esc(s.level) + '</span>' +
         '<span class="m keep">' + (h ? 'Best ' + h.best + '/4' : 'Not tried') + '</span><a class="go" href="#/roleplays/' + s.id + '" aria-label="Start ' + esc(s.title) + '">Start</a></li>';
     }).join('');
 
     main.innerHTML =
-      '<h1 class="dash-hello">' + greeting() + (name ? ', ' + esc(name) : '') + '</h1>' +
+      '<section class="dash-banner" aria-labelledby="helloH"><div class="db-in">' +
+        '<h1 id="helloH">' + greeting() + (name ? ', ' + esc(name) : '') + '.</h1>' +
+        '<p>Practice Personal Financial Literacy role-plays like the real event, then lock in the concepts.</p>' +
+        '<div class="db-actions"><a class="btn-outline-w" href="#/roleplays/random">' + icon('mic', 'ico-sm') + ' Start a role-play</a>' +
+          '<a class="more-link" href="#/cram">Cram mode <span class="mc">' + icon('arrow') + '</span></a></div></div>' +
+        '<svg class="db-art" viewBox="0 0 200 200" aria-hidden="true"><path d="M20 150l45-45 30 30 70-80" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="165" cy="55" r="12" fill="#fff"/></svg>' +
+        '<div class="stripe" aria-hidden="true"></div></section>' +
       (days !== null && days >= 0 && days <= 3
         ? '<a class="cram-banner" href="#/cram"><span class="cb-icon">' + icon('flag') + '</span><span class="spacer"><strong>' + (days === 0 ? 'Your event is today.' : days === 1 ? 'Your event is tomorrow.' : 'Your event is in ' + days + ' days.') + '</strong> Open cram mode for a focused plan, judge drill and every formula.</span>' + icon('arrow') + '</a>'
         : '') +
@@ -131,9 +137,9 @@ window.App = (function () {
         '<a class="bt" href="#/quizzes/mixed"><span class="bt-icon">' + icon('shuffle') + '</span><span class="bt-tile-title">Mixed quiz</span><span class="small muted">15 random questions</span></a>' +
         '<a class="bt" href="#/guides/all/cheat"><span class="bt-icon gold">' + icon('print') + '</span><span class="bt-tile-title">Cheat sheet</span><span class="small muted">One printable page</span></a>' +
       '</div>' +
-      '<section class="dash-section" aria-labelledby="topicsH"><div class="bt-head"><h2 id="topicsH">Topics</h2><a href="#/guides" style="font-weight:700">Study guides</a></div>' +
+      '<section class="dash-section" aria-labelledby="topicsH"><div class="bt-head"><h2 id="topicsH">Topics</h2><a class="more-link" href="#/guides">Study guides <span class="mc">' + icon('arrow') + '</span></a></div>' +
         '<div class="topic-grid">' + topicCards + '</div></section>' +
-      '<section class="dash-section" aria-labelledby="libH"><div class="bt-head"><h2 id="libH">Role-play library</h2><a href="#/roleplays" style="font-weight:700">All ' + PFL_SCENARIOS.length + ' scenarios</a></div>' +
+      '<section class="dash-section" aria-labelledby="libH"><div class="bt-head"><h2 id="libH">Role-play library</h2><a class="more-link" href="#/roleplays">All ' + PFL_SCENARIOS.length + ' scenarios <span class="mc">' + icon('arrow') + '</span></a></div>' +
         '<ul class="rp-lib">' + lib + '</ul></section>';
 
     U.$all('[data-plan]').forEach(function (cb) {

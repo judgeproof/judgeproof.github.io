@@ -10,10 +10,10 @@ window.Art = (function () {
     taxes: '#C4B77A'
   };
   // Deeper tones for the white theme so labels stay readable.
-  var LIGHT = { income: '#1565D8', budgeting: '#B83A6B', saving: '#11855A', investing: '#0B7C93', credit: '#7A47C8', insurance: '#C25A1C', taxes: '#8F6D00' };
+  var LIGHT = { income: '#B07D00', budgeting: '#5F6B71', saving: '#00873F', investing: '#1172C4', credit: '#C41E36', insurance: '#4E8A13', taxes: '#1C2A47' };
   function color(topic) {
     var light = document.documentElement.getAttribute('data-theme') !== 'dark';
-    return (light ? LIGHT[topic] : COLORS[topic]) || (light ? '#1565D8' : '#E2B45E');
+    return (light ? LIGHT[topic] : COLORS[topic]) || (light ? '#0A6FD6' : '#E2B45E');
   }
 
   function grid(c) {
