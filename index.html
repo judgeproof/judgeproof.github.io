@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PFL Prep · Personal Financial Literacy Role-Play Practice</title>
   <meta name="description" content="Free, unofficial study app for students preparing for Personal Financial Literacy role-play events: timed practice role-plays, flashcards, quizzes and study guides.">
-  <meta name="theme-color" content="#0B0B0E">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111115'/><path d='M7 21l6-6 4 4 8-9' fill='none' stroke='%23F7F5F0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='25' cy='10' r='2.6' fill='%23E9C27A'/></svg>">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231565D8'/><path d='M7 21l6-6 4 4 8-9' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='25' cy='10' r='2.6' fill='%23FFD45C'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -16,11 +16,11 @@
     (function () {
       var d = document.documentElement, t = null, c = null, s = null;
       try {
-        t = JSON.parse(localStorage.getItem('pfl.theme'));
+        t = JSON.parse(localStorage.getItem('pfl.themeV2'));
         c = JSON.parse(localStorage.getItem('pfl.sidebarCollapsed'));
         s = JSON.parse(localStorage.getItem('pfl.settings'));
       } catch (e) {}
-      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       if (c) d.classList.add('sb-collapsed');
       if (s && s.reduceMotion) d.classList.add('reduce-motion');
     })();

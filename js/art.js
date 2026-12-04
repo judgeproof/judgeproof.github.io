@@ -9,7 +9,12 @@ window.Art = (function () {
     insurance: '#E8996A',
     taxes: '#C4B77A'
   };
-  function color(topic) { return COLORS[topic] || '#E2B45E'; }
+  // Deeper tones for the white theme so labels stay readable.
+  var LIGHT = { income: '#1565D8', budgeting: '#B83A6B', saving: '#11855A', investing: '#0B7C93', credit: '#7A47C8', insurance: '#C25A1C', taxes: '#8F6D00' };
+  function color(topic) {
+    var light = document.documentElement.getAttribute('data-theme') !== 'dark';
+    return (light ? LIGHT[topic] : COLORS[topic]) || (light ? '#1565D8' : '#E2B45E');
+  }
 
   function grid(c) {
     var g = '';

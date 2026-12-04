@@ -52,38 +52,38 @@
 }
 /* ---------- Light ---------- */
 [data-theme="light"] {
-  --bg: #F7F4EE;
-  --bg-2: #EFEAE0;
+  --bg: #FFFFFF;
+  --bg-2: #F5F8FD;
   --surface: #FFFFFF;
-  --surface-2: #F6F2EA;
-  --surface-3: #EAE3D6;
-  --border: #DDD4C4;
-  --border-soft: #E8E1D4;
-  --text: #17140F;
-  --text-2: #3D372D;
-  --muted: #6B6356;
-  --primary: #9A6A12;
-  --primary-strong: #7A520A;
-  --primary-soft: #F6EBD3;
-  --primary-border: #D9B97A;
-  --primary-text: #7A520A;
-  --gold: #f2b100;
-  --gold-strong: #d69c00;
-  --gold-soft: #fff4d1;
-  --gold-text: #1d1503;
-  --success: #0f8a57;
-  --success-soft: #e0f6ec;
-  --warn: #9a6200;
-  --warn-soft: #fff1d6;
-  --danger: #c2332b;
-  --danger-soft: #fde7e5;
-  --focus: #9A6A12;
-  --shadow: 0 1px 2px rgba(15, 27, 45, .05), 0 6px 18px rgba(15, 27, 45, .06);
-  --btn-light-bg: #ffffff;
-  --btn-light-text: #0f1b2d;
-  --btn-light-shadow: #c3cfdf;
-  --hero: linear-gradient(150deg, #3D3019 0%, #251D12 55%, #17130D 100%);
-  --page-bg: #F7F4EE;
+  --surface-2: #F3F7FD;
+  --surface-3: #E2EAF7;
+  --border: #D3DEF0;
+  --border-soft: #E4EBF6;
+  --text: #0A2550;
+  --text-2: #2A4675;
+  --muted: #5A6E90;
+  --primary: #1565D8;
+  --primary-strong: #0B52B8;
+  --primary-soft: #EAF2FE;
+  --primary-border: #A8C6F3;
+  --primary-text: #0B52B8;
+  --gold: #F2B100;
+  --gold-strong: #D69C00;
+  --gold-soft: #FFF4D1;
+  --gold-text: #1D1503;
+  --success: #0F8A57;
+  --success-soft: #E2F6EC;
+  --warn: #9A6200;
+  --warn-soft: #FFF1D6;
+  --danger: #C2332B;
+  --danger-soft: #FDE7E5;
+  --focus: #1565D8;
+  --shadow: 0 1px 2px rgba(10, 37, 80, .05), 0 8px 24px rgba(10, 37, 80, .07);
+  --btn-light-bg: #1565D8;
+  --btn-light-text: #FFFFFF;
+  --btn-light-shadow: #0B52B8;
+  --hero: linear-gradient(150deg, #2E7CEB 0%, #1565D8 50%, #0B47A3 100%);
+  --page-bg: #FFFFFF;
   color-scheme: light;
 }
 
@@ -887,3 +887,40 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 .fc-next-h { max-width: 720px; margin: 0 auto .9rem; font-size: 1.2rem; }
 .fc-next { max-width: 720px; margin: 0 auto; }
 @media (max-width: 560px) { .fc-done-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .fc-done-stats b { font-size: 1.5rem; } }
+
+
+/* ----- Light (default): white + DECA-style blue ----- */
+[data-theme="light"] h1, [data-theme="light"] h2, [data-theme="light"] .dash-hello, [data-theme="light"] .bt-title, [data-theme="light"] .bt-big { color: var(--primary-strong); }
+[data-theme="light"] .bt-hero h2, [data-theme="light"] .bt-hero .bt-title, [data-theme="light"] .bt-hero .bt-big, [data-theme="light"] .stage-hero h2, [data-theme="light"] .resume h2, [data-theme="light"] .fc-done h2, [data-theme="light"] .cram-drill h2 { color: #fff; }
+[data-theme="light"] .bt-hero, [data-theme="light"] .stage-hero, [data-theme="light"] .resume, [data-theme="light"] .fc-done { border-color: transparent; box-shadow: 0 14px 36px rgba(21, 101, 216, .28); }
+[data-theme="light"] .bt-hero .bt-label, [data-theme="light"] .bt-hero .bt-foot, [data-theme="light"] .bt-hero button.linkish,
+[data-theme="light"] .stage-hero .bt-label, [data-theme="light"] .stage-hero p, [data-theme="light"] .resume p, [data-theme="light"] .fc-done .muted,
+[data-theme="light"] .fc-done-stats span, [data-theme="light"] .dr-tip { color: #DCE8FF; }
+[data-theme="light"] .bt-big small, [data-theme="light"] .dr-time, [data-theme="light"] .resume .eyebrow { color: #FFD45C; }
+[data-theme="light"] .sb-cta, [data-theme="light"] .sb-collapsed .sb-cta { background: var(--primary); color: #fff; border-color: transparent; }
+[data-theme="light"] .brand-mark { background: var(--hero); color: #fff; }
+[data-theme="light"] .brand-mark .gold { stroke: #FFD45C; }
+[data-theme="light"] .sb-avatar span { background: var(--primary); color: #fff; }
+[data-theme="light"] .bt, [data-theme="light"] .panel, [data-theme="light"] .stat-card, [data-theme="light"] .tile, [data-theme="light"] .art-card, [data-theme="light"] .rp-doc, [data-theme="light"] .stage-card, [data-theme="light"] .rp-lib { box-shadow: var(--shadow); }
+[data-theme="light"] .bt-gold, [data-theme="light"] .judge-pop, [data-theme="light"] .cram-banner { background: var(--primary-soft); border-color: var(--primary-border); }
+[data-theme="light"] .bt-gold .bt-label { color: var(--primary-strong); }
+[data-theme="light"] .bt-icon.gold, [data-theme="light"] .tile .ti.gold { background: var(--primary-soft); color: var(--primary); }
+[data-theme="light"] .rp-lib a.go { color: var(--primary); }
+[data-theme="light"] .cb-icon, [data-theme="light"] .jp-av { background: var(--primary); color: #fff; }
+[data-theme="light"] .fc-done-icon { background: #fff; color: var(--primary); }
+[data-theme="light"] .fc-done-stats div { background: rgba(255,255,255,.14); }
+[data-theme="light"] .fc-done-stats b.ok { color: #7CF0B5; }
+[data-theme="light"] .fc-done-stats b.warn { color: #FFD45C; }
+[data-theme="light"] .crumb, [data-theme="light"] .crumb a { color: var(--primary); }
+[data-theme="light"] .ring span { background: #fff; }
+[data-theme="light"] .plan-go { background: var(--primary); color: #fff; }
+[data-theme="light"] .plan-go svg { color: #fff; }
+[data-theme="light"] .seg [aria-selected="true"], [data-theme="light"] .seg .active { background: var(--primary); color: #fff; }
+[data-theme="light"] .rp-top .phase-steps span.active b { background: #fff; color: var(--primary); }
+[data-theme="light"] .btn-gold { background: var(--primary); color: #fff; }
+[data-theme="light"] .bt-hero .btn-gold, [data-theme="light"] .stage-hero .btn-gold, [data-theme="light"] .resume .btn-gold, [data-theme="light"] .cram-drill .btn-gold { background: #fff; color: var(--primary-strong); }
+[data-theme="light"] .bt-hero .btn-light, [data-theme="light"] .fc-done .btn-light { background: #fff; color: var(--primary-strong); }
+[data-theme="light"] .date-set input { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.4); color: #fff; }
+[data-theme="light"] .chip-gold { background: var(--primary-soft); color: var(--primary-strong); }
+[data-theme="light"] .score-big { color: var(--primary); }
+[data-theme="light"] .mic-big { box-shadow: 0 10px 26px rgba(21,101,216,.3); }

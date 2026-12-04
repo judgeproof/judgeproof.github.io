@@ -429,13 +429,14 @@ window.App = (function () {
     themeBtn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
     document.getElementById('themeLabel').textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#0B0B0E' : '#F7F4EE');
-    Store.set('theme', t);
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0B0B0E' : '#FFFFFF');
+    Store.set('themeV2', t);
     var sd = document.getElementById('sDark');
     if (sd) sd.checked = t === 'dark';
   }
-  themeBtn.addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
-  setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  function rerender() { if (!/^#\/roleplays\/./.test(location.hash) || /random$/.test(location.hash)) route(); }
+  themeBtn.addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); rerender(); });
+  setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
   window.addEventListener('hashchange', route);
   route();
