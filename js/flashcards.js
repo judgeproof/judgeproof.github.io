@@ -126,20 +126,53 @@ window.Flashcards = (function () {
     U.$('.fc-back').setAttribute('aria-hidden', String(!state.flipped));
     U.$('#fcLive').textContent = state.flipped ? state.deck[state.index].def : '';
   }
-  function move(d) {
-    if (!state.deck.length) return;
-    state.index = (state.index + d + state.deck.length) % state.deck.length;
-    state.flipped = false;
-    draw();
+  /* Card motion: the current card leaves (slide, or a "Got it" / "Still learning" stamp),
+     then the next one slides in from the matching side. Skipped when motion is reduced. */
+  var busy = false;
+  function reduced() {
+    return document.documentElement.classList.contains('reduce-motion') ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function leave(kind, then) {
+    var st = U.$('.fc-stage');
+    if (!st || reduced()) { then(); return; }
+    busy = true;
+    st.classList.remove('fc-in-next', 'fc-in-prev');
+    if (kind === 'got' || kind === 'learn') {
+      var stamp = document.createElement('span');
+      stamp.className = 'fc-stamp ' + kind;
+      stamp.setAttribute('aria-hidden', 'true');
+      stamp.innerHTML = kind === 'got' ? icon('check', 'ico-sm') + ' Got it' : '&#8635; Still learning';
+      st.appendChild(stamp);
+    }
+    st.classList.add('fc-out-' + kind);
+    setTimeout(function () { busy = false; then(); }, kind === 'got' || kind === 'learn' ? 430 : 230);
+  }
+  function enter(dir) {
+    var st = U.$('.fc-stage');
+    if (!st || reduced()) return;
+    st.classList.add('fc-in-' + dir);
+    setTimeout(function () { st.classList.remove('fc-in-' + dir); }, 360);
+  }
+  function move(d, kind) {
+    if (!state.deck.length || busy) return;
+    leave(kind || (d < 0 ? 'prev' : 'next'), function () {
+      state.index = (state.index + d + state.deck.length) % state.deck.length;
+      state.flipped = false;
+      draw();
+      enter(d < 0 ? 'prev' : 'next');
+    });
   }
   function mark(got) {
-    if (!state.deck.length) return;
+    if (!state.deck.length || busy) return;
     var c = state.deck[state.index], m = mastered(), i = m.indexOf(c.id);
     if (got && i === -1) m.push(c.id);
     if (!got && i !== -1) m.splice(i, 1);
     setMastered(m);
-    if (got && state.learningOnly) { state.deck.splice(state.index, 1); state.flipped = false; draw(); }
-    else move(1);
+    if (got && state.learningOnly) {
+      leave('got', function () { state.deck.splice(state.index, 1); state.flipped = false; draw(); enter('next'); });
+    }
+    else move(1, got ? 'got' : 'learn');
   }
   function onKey(e) {
     var tag = (e.target.tagName || '').toLowerCase();

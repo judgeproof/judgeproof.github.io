@@ -380,16 +380,12 @@ window.RolePlay = (function () {
     if (cur.cfg.judgeVoice) speakJudge(line, false); else stopListening();
   }
   function speakJudge(text, resume) {
-    if (!window.speechSynthesis) return;
-    try {
-      var wasListening = cur.wantListen;
-      if (wasListening) stopListening();
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = cur.cfg.speechLang || 'en-US'; u.rate = 1;
-      u.onend = function () { if (resume && wasListening && cur && cur.phase === 'present' && !(cur.timer && cur.timer.finished)) startListening(); };
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+    if (!Voice.supported || !cur) return;
+    var wasListening = cur.wantListen;
+    if (wasListening) stopListening();
+    Voice.speak(text, { lang: cur.cfg.speechLang || 'en-US', voice: cur.cfg.voiceName, onend: function () {
+      if (resume && wasListening && cur && cur.phase === 'present' && !(cur.timer && cur.timer.finished)) startListening();
+    } });
   }
 
   function vocabUsed(text) {

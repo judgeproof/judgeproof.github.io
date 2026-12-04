@@ -225,6 +225,7 @@ window.App = (function () {
         setting('Warning at (minutes left)', 'When the "wrap it up" alert appears.', '<input type="number" id="sWarn" min="1" max="10" value="' + s.warnMin + '">') +
         setting('Start presenting when prep ends', 'Moves you to the presentation automatically, like the real event.', sw('sAuto', s.autoAdvance)) +
         setting('Judge reads questions aloud', 'During your presentation the judge asks follow-up questions. Turn this on to hear them spoken.', sw('sVoice', s.judgeVoice)) +
+        setting('Judge voice', 'Voices marked Natural or Online sound the most human. Edge and Chrome have the best ones.', '<div class="row" style="gap:.5rem"><div class="pill-select"><select id="sVoiceName" aria-label="Judge voice"><option value="">Best available</option></select></div><button class="btn btn-sm" id="sVoiceTest">' + icon('play', 'ico-sm') + ' Preview</button></div>') +
         setting('Speech-to-text language', 'Used by the mic in the Speak tab.', '<div class="pill-select"><select id="sLang">' +
           [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['en-CA', 'English (Canada)'], ['en-IN', 'English (India)'], ['es-US', 'Spanish (US)']].map(function (l) { return '<option value="' + l[0] + '"' + (s.speechLang === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></div>') +
         '<div class="row" style="margin-top:1rem"><button class="btn btn-sm" id="sDefaults">' + icon('reset', 'ico-sm') + ' Restore timer defaults</button></div>' +
@@ -244,6 +245,7 @@ window.App = (function () {
         warnMin: clamp(U.$('#sWarn').value, 1, 10, 2),
         autoAdvance: U.$('#sAuto').checked,
         judgeVoice: U.$('#sVoice').checked,
+        voiceName: U.$('#sVoiceName').value,
         reduceMotion: U.$('#sMotion').checked,
         speechLang: U.$('#sLang').value
       });
@@ -252,7 +254,21 @@ window.App = (function () {
       return ns;
     };
     U.$all('#main input[type="text"], #main input[type="number"]').forEach(function (el) { el.addEventListener('change', function () { save(); U.toast('Saved'); }); });
-    ['#sAuto', '#sVoice', '#sMotion', '#sLang'].forEach(function (id) { U.$(id).addEventListener('change', function () { save(); U.toast('Saved'); }); });
+    var fillVoices = function () {
+      var sel = U.$('#sVoiceName'); if (!sel) return;
+      var vs = Voice.list(U.$('#sLang').value || 'en-US');
+      sel.innerHTML = '<option value="">Best available' + (vs[0] ? ' (' + esc(vs[0].name) + ')' : '') + '</option>' +
+        vs.map(function (v) { return '<option value="' + esc(v.name) + '">' + esc(v.name) + '</option>'; }).join('');
+      sel.value = Settings.get().voiceName || '';
+      if (sel.value !== (Settings.get().voiceName || '')) sel.value = '';
+    };
+    fillVoices();
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = fillVoices;
+    U.$('#sVoiceTest').addEventListener('click', function () {
+      if (!Voice.supported) { U.toast('This browser cannot speak text'); return; }
+      Voice.speak('Hi, thanks for meeting with me. I have a couple of questions about my budget.', { lang: U.$('#sLang').value, voice: U.$('#sVoiceName').value });
+    });
+    ['#sAuto', '#sVoice', '#sVoiceName', '#sMotion', '#sLang'].forEach(function (id) { U.$(id).addEventListener('change', function () { save(); U.toast('Saved'); }); });
     U.$('#sDark').addEventListener('change', function (e) { setTheme(e.target.checked ? 'dark' : 'light'); });
     U.$('#sDefaults').addEventListener('click', function () {
       var d = Settings.DEFAULTS;
