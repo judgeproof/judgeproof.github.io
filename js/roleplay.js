@@ -1,142 +1,220 @@
-/* Practice role-plays: list -> brief -> prep (10 min) -> presentation (10 min) -> self-review. */
+/* Practice role-plays: filterable bank -> brief -> prep -> presentation (speak or type) -> self-review. */
 window.RolePlay = (function () {
-  var esc = U.esc;
-  var PREP_SECONDS = 10 * 60;
-  var PRESENT_SECONDS = 10 * 60;
-  var WARN_AT = 2 * 60;
-
+  var esc = U.esc, icon = Art.icon;
+  var LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
   var TIPS = [
-    ['Greeting', 'Introduce yourself in character, shake hands (or the virtual version), and thank the judge for meeting.'],
-    ['Restate the problem', 'Sum up the judge\'s situation in a sentence or two so they know you understood it.'],
-    ['Use the vocabulary', 'Work in correct financial terms (APR, net pay, deductible...) and explain each one simply.'],
-    ['Give reasons and numbers', 'Back every recommendation with a "because" and a quick calculation or example.'],
-    ['Cover every goal', 'Hit each of the four goals, in order, so the judge can check them off.'],
+    ['Greeting', 'Introduce yourself in role and thank the judge for meeting.'],
+    ['Restate the problem', 'Sum up the judge\'s situation in a sentence or two so they know you understood.'],
+    ['Use the vocabulary', 'Work in correct terms (APR, net pay, deductible…) and explain each one simply.'],
+    ['Reasons and numbers', 'Back every recommendation with a "because" and a quick calculation.'],
+    ['Cover every goal', 'Hit all four goals, in order, so the judge can check them off.'],
     ['Check for understanding', 'Pause to ask "Does that make sense?" or invite questions.'],
-    ['Close strong', 'Summarize your recommendations, give a next step, and thank the judge.']
+    ['Close strong', 'Summarize, give a clear next step, and thank the judge.']
   ];
-
-  var cur = null; // active session
+  var cur = null;
 
   function history() { return Store.get('rpHistory', {}) || {}; }
-
-  /* ---------- List ---------- */
-  function renderList(main) {
-    var h = history();
-    var done = PFL_SCENARIOS.filter(function (s) { return h[s.id]; }).length;
-    var tiles = PFL_SCENARIOS.map(function (s) {
-      var rec = h[s.id];
-      return '<a class="tile" href="#/roleplays/' + esc(s.id) + '">' +
-        '<div class="row"><span class="chip">' + esc(U.topicName(s.topic)) + '</span><span class="chip chip-alt">' + esc(s.level) + '</span>' +
-        (rec ? '<span class="spacer"></span><span class="chip" title="Best self-score">✓ ' + rec.best + '/4</span>' : '') + '</div>' +
-        '<h3>' + esc(s.title) + '</h3>' +
-        '<p><strong>Judge:</strong> ' + esc(s.judge) + '</p>' +
-      '</a>';
-    }).join('');
-    main.innerHTML =
-      '<div class="page-head"><h1>Practice role-plays</h1>' +
-      '<p>' + PFL_SCENARIOS.length + ' original scenarios. Each one runs like the real event: read the situation, prep for 10 minutes, then present for up to 10 minutes by typing or speaking. Afterward, score yourself and practice the judge\'s follow-up questions.</p></div>' +
-      '<div class="row" style="margin-bottom:1rem"><a class="btn btn-primary" href="#/roleplays/random">🎲 Random scenario</a><span class="muted small">' + done + ' of ' + PFL_SCENARIOS.length + ' completed</span></div>' +
-      '<div class="grid">' + tiles + '</div>';
+  function filters() {
+    var f = Store.get('rpFilters', null) || {};
+    return { q: f.q || '', levels: Array.isArray(f.levels) ? f.levels : [], topic: f.topic || 'all', status: f.status || 'all' };
   }
 
-  /* ---------- Session ---------- */
+  /* =========================== Bank =========================== */
+  function renderList(main) {
+    var f = filters();
+    var topicOpts = '<option value="all">All topics</option>' + Object.keys(PFL_TOPICS).map(function (k) { return '<option value="' + k + '">' + esc(PFL_TOPICS[k]) + '</option>'; }).join('');
+    main.innerHTML =
+      '<div class="crumb">Practice</div>' +
+      '<div class="page-head"><div class="ph-text"><h1>Role-plays</h1><p>' + PFL_SCENARIOS.length + ' original scenarios across ' + Object.keys(PFL_TOPICS).length + ' topics</p></div>' +
+        '<div class="ph-actions"><a class="btn" href="#/progress">' + icon('chart', 'ico-sm') + ' Your progress</a></div></div>' +
+      '<div class="section-head" style="margin-top:0"><div><h2>Scenarios</h2><p>Each one runs like the real event: prep, present, then judge questions.</p></div><span class="spacer"></span>' +
+        '<a class="btn" href="#/roleplays/random">' + icon('shuffle', 'ico-sm') + ' Random practice</a></div>' +
+      '<div class="filter-bar" role="search">' +
+        '<div class="pill-search">' + icon('search') + '<label for="rpQ" class="sr-only">Search scenarios</label><input type="search" id="rpQ" placeholder="Search scenarios or topics" value="' + esc(f.q) + '"></div>' +
+        '<div class="stepper" role="group" aria-label="Difficulty"><div class="stepper-head"><span>Difficulty</span><span>Choose one or more</span></div><div class="stepper-track">' +
+          ['All'].concat(LEVELS).map(function (l) { return '<button class="step-opt" data-level="' + l + '" aria-pressed="false"><span class="dot">' + icon('check') + '</span>' + l + '</button>'; }).join('') +
+        '</div></div>' +
+        '<div class="pill-select"><label for="rpTopic" class="sr-only">Topic</label><select id="rpTopic">' + topicOpts + '</select></div>' +
+        '<div class="pill-select"><label for="rpStatus" class="sr-only">Status</label><select id="rpStatus"><option value="all">All scenarios</option><option value="new">Not started</option><option value="done">Completed</option></select></div>' +
+      '</div>' +
+      '<div class="row" style="margin-bottom:1.1rem"><span class="muted" id="rpCount" aria-live="polite"></span><span class="spacer"></span><button class="btn btn-primary" id="rpPractice">Practice these ' + icon('arrow', 'ico-sm') + '</button></div>' +
+      '<div class="grid" id="rpGrid"></div>';
+    U.$('#rpTopic').value = f.topic;
+    U.$('#rpStatus').value = f.status;
+
+    var save = function () { Store.set('rpFilters', f); draw(); };
+    U.$('#rpQ').addEventListener('input', function (e) { f.q = e.target.value; save(); });
+    U.$('#rpTopic').addEventListener('change', function (e) { f.topic = e.target.value; save(); });
+    U.$('#rpStatus').addEventListener('change', function (e) { f.status = e.target.value; save(); });
+    U.$all('.step-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = b.getAttribute('data-level');
+        if (l === 'All') f.levels = [];
+        else {
+          var i = f.levels.indexOf(l);
+          if (i === -1) f.levels.push(l); else f.levels.splice(i, 1);
+          if (f.levels.length === LEVELS.length) f.levels = [];
+        }
+        save();
+      });
+    });
+    U.$('#rpPractice').addEventListener('click', function () {
+      var list = filtered(f);
+      if (!list.length) return;
+      var h = history();
+      var fresh = list.filter(function (s) { return !h[s.id]; });
+      var pool = fresh.length ? fresh : list;
+      location.hash = '#/roleplays/' + pool[Math.floor(Math.random() * pool.length)].id;
+    });
+    draw();
+
+    function draw() {
+      U.$all('.step-opt').forEach(function (b) {
+        var l = b.getAttribute('data-level');
+        b.setAttribute('aria-pressed', String(l === 'All' ? f.levels.length === 0 : f.levels.indexOf(l) !== -1));
+      });
+      var list = filtered(f);
+      var h = history();
+      U.$('#rpCount').textContent = list.length + (list.length === 1 ? ' scenario' : ' scenarios') + ' available';
+      U.$('#rpPractice').disabled = !list.length;
+      U.$('#rpGrid').innerHTML = list.length ? list.map(function (s) {
+        var r = h[s.id];
+        return '<a class="art-card" style="--tc:' + Art.color(s.topic) + '" href="#/roleplays/' + s.id + '">' +
+          '<div class="ac-top"><span class="chip chip-alt">' + esc(s.level) + '</span>' + (r ? '<span class="chip chip-gold">' + icon('check', 'ico-sm') + ' ' + r.best + '/4</span>' : '<span class="ac-count">4 goals</span>') + '</div>' +
+          '<div class="art">' + Art.topicArt(s.topic) + '</div>' +
+          '<div class="ac-body"><h3>' + esc(s.title) + '</h3><p>' + esc(s.judge) + '</p>' +
+          '<div class="ac-meta"><span class="chip" style="background:color-mix(in srgb,' + Art.color(s.topic) + ' 18%,transparent);color:' + Art.color(s.topic) + '">' + esc(U.topicName(s.topic)) + '</span></div></div></a>';
+      }).join('') : '<div class="panel empty" style="grid-column:1/-1"><h3>No scenarios match</h3><p>Try clearing a filter.</p></div>';
+    }
+  }
+
+  function filtered(f) {
+    var q = f.q.trim().toLowerCase();
+    var h = history();
+    return PFL_SCENARIOS.filter(function (s) {
+      if (f.levels.length && f.levels.indexOf(s.level) === -1) return false;
+      if (f.topic !== 'all' && s.topic !== f.topic) return false;
+      if (f.status === 'new' && h[s.id]) return false;
+      if (f.status === 'done' && !h[s.id]) return false;
+      if (q && (s.title + ' ' + s.judge + ' ' + s.situation + ' ' + U.topicName(s.topic)).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  /* =========================== Session =========================== */
   function renderScenario(main, id) {
     var s = PFL_SCENARIOS.filter(function (x) { return x.id === id; })[0];
     if (!s) {
-      main.innerHTML = '<div class="card"><h1>Scenario not found</h1><p><a href="#/roleplays">Back to all role-plays</a></p></div>';
+      main.innerHTML = '<section class="panel empty"><h1>Scenario not found</h1><a class="btn btn-light" href="#/roleplays">All role-plays</a></section>';
       return;
     }
-    cur = { s: s, phase: 'brief', timer: null, rec: null, listening: false, wantListen: false, warned: false, overtime: false };
+    var cfg = Settings.get();
+    cur = { s: s, cfg: cfg, phase: 'brief', timer: null, rec: null, wantListen: false, warned: false, response: '', mode: null };
     main.innerHTML =
-      '<p class="no-print"><a href="#/roleplays">← All role-plays</a></p>' +
-      '<div class="page-head"><div class="row"><span class="chip">' + esc(U.topicName(s.topic)) + '</span><span class="chip chip-alt">' + esc(s.level) + '</span></div>' +
-      '<h1 style="margin-top:.5rem">' + esc(s.title) + '</h1></div>' +
-      '<div class="phase-bar" aria-label="Role-play steps"><span data-p="brief">1. Read</span><span data-p="prep">2. Prep</span><span data-p="present">3. Present</span><span data-p="review">4. Review</span></div>' +
-      '<div id="rpBody"></div>';
+      '<div class="crumb"><a href="#/roleplays">Role-plays</a> / ' + esc(U.topicName(s.topic)) + '</div>' +
+      '<div class="page-head"><div class="ph-text"><h1>' + esc(s.title) + '</h1><p>' + esc(s.level) + ' · ' + esc(U.topicName(s.topic)) + ' · ' + cfg.prepMin + ' min prep, ' + cfg.presentMin + ' min presentation</p></div>' +
+        '<div class="ph-actions"><a class="btn" href="#/guides/' + s.topic + '" target="_blank" rel="noopener">' + icon('book', 'ico-sm') + ' Topic guide ' + icon('external', 'ico-sm') + '</a></div></div>' +
+      '<div class="phase-steps" aria-label="Role-play steps">' +
+        [['brief', 'Read'], ['prep', 'Prep'], ['present', 'Present'], ['review', 'Review']].map(function (p, i) { return '<span data-p="' + p[0] + '"><b>' + (i + 1) + '</b>' + p[1] + '</span>'; }).join('') +
+      '</div><div id="rpBody"></div>';
     setPhase('brief');
     return cleanup;
   }
 
   function briefHTML(s) {
-    return '<div class="rp-meta">' +
-      '<div class="card"><h3>🧑‍💼 Your role</h3><p>' + esc(s.you) + '</p><h3>🎭 The judge plays</h3><p>' + esc(s.judge) + '</p></div>' +
-      '<div class="card"><h3>📋 Situation</h3><p>' + esc(s.situation) + '</p></div>' +
+    return '<div class="rp-brief">' +
+      '<section class="panel"><div class="person"><span class="av you">You</span><div><h3>Your role</h3><p>' + esc(s.you) + '</p></div></div>' +
+        '<hr class="divider" style="margin:1.1rem 0"><div class="person"><span class="av judge">J</span><div><h3>The judge plays</h3><p>' + esc(s.judge) + '</p></div></div></section>' +
+      '<section class="panel"><h2>Situation</h2><p style="margin:0">' + esc(s.situation) + '</p></section>' +
       '</div>' +
-      '<div class="card"><h3>🎯 Goals to cover</h3><ol class="rp-goals">' +
-      s.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol></div>';
+      '<section class="panel" style="margin-top:1.1rem"><h2>Goals to cover</h2><ol class="rp-goals">' + s.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol></section>';
   }
 
   function setPhase(p) {
-    var s = cur.s;
+    var s = cur.s, cfg = cur.cfg;
     cur.phase = p;
     var order = ['brief', 'prep', 'present', 'review'];
-    U.$all('.phase-bar span').forEach(function (el) {
-      var i = order.indexOf(el.getAttribute('data-p'));
-      el.className = i < order.indexOf(p) ? 'done' : (i === order.indexOf(p) ? 'active' : '');
-      if (i === order.indexOf(p)) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+    U.$all('.phase-steps span').forEach(function (el) {
+      var i = order.indexOf(el.getAttribute('data-p')), j = order.indexOf(p);
+      el.className = i < j ? 'done' : (i === j ? 'active' : '');
+      if (i === j) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
     });
-    var body = U.$('#rpBody');
     if (cur.timer) { cur.timer.stop(); cur.timer = null; }
     stopListening();
+    var body = U.$('#rpBody');
 
     if (p === 'brief') {
-      body.innerHTML = briefHTML(s) +
-        '<div class="card"><p>When you start, you get <strong>10 minutes</strong> to prep with a notes box. Your notes stay visible while you present.</p>' +
-        '<div class="row"><button class="btn btn-primary" id="rpStart">Start 10-minute prep</button></div></div>';
+      body.innerHTML =
+        '<section class="resume" style="--tc:' + Art.color(s.topic) + '"><div class="art-mini">' + Art.topicArt(s.topic) + '</div>' +
+          '<div class="rs-text"><div class="eyebrow">Ready when you are</div><h2>' + cfg.prepMin + '-minute prep</h2><p>Read everything below, then start the clock. Your notes stay on screen while you present.</p></div>' +
+          '<button class="btn btn-gold btn-lg" id="rpStart">' + icon('play', 'ico-sm') + ' Start prep</button></section>' +
+        briefHTML(s);
       U.$('#rpStart').addEventListener('click', function () { setPhase('prep'); });
     }
 
     if (p === 'prep') {
-      var notes = Store.get('rpNotes.' + s.id, '');
       body.innerHTML =
-        '<div class="card"><div class="row"><h2 style="margin:0">Prep time</h2><span class="spacer"></span>' +
-          '<button class="btn btn-sm" id="rpPause" aria-label="Pause timer">⏸ Pause</button></div>' +
-          '<div class="timer" id="rpTimer" role="timer" aria-live="off">10:00</div>' +
-          '<p class="sr-only" aria-live="polite" id="rpTimerSr"></p>' +
-          '<label for="rpNotes">Your notes (saved automatically)</label>' +
-          '<textarea id="rpNotes" placeholder="Jot down an outline: greeting, restate the problem, one point per goal with numbers, closing...">' + esc(notes) + '</textarea>' +
-          '<div class="row" style="margin-top:.8rem"><button class="btn btn-primary" id="rpToPresent">I\'m ready: start presenting</button></div>' +
-        '</div>' + briefHTML(s);
+        '<section class="panel">' + timerHTML('Prep time') +
+          '<label for="rpNotes" style="margin-top:1.2rem">Your notes <span class="muted small" style="font-weight:600">(saved automatically)</span></label>' +
+          '<textarea id="rpNotes" placeholder="Outline: greeting → restate the problem → one point per goal with numbers → closing"></textarea>' +
+          '<div class="row" style="margin-top:1rem"><span class="spacer"></span><button class="btn btn-gold" id="rpToPresent">I\'m ready: start presenting ' + icon('arrow', 'ico-sm') + '</button></div>' +
+        '</section>' + briefHTML(s);
+      U.$('#rpNotes').value = Store.get('rpNotes.' + s.id, '') || '';
       U.$('#rpNotes').addEventListener('input', function (e) { Store.set('rpNotes.' + s.id, e.target.value); });
       U.$('#rpToPresent').addEventListener('click', function () { setPhase('present'); });
-      startTimer(PREP_SECONDS, function () {
-        U.toast('Prep time is up. Time to present!');
-        setPhase('present');
+      startTimer(cfg.prepMin * 60, function () {
+        if (cfg.autoAdvance) { U.toast('Prep time is up. Time to present!'); setPhase('present'); }
+        else { U.$('#rpWarn').innerHTML = '<div class="alert alert-warn" role="alert">Prep time is up. Start presenting when you\'re ready.</div>'; }
       });
     }
 
     if (p === 'present') {
-      var notesNow = Store.get('rpNotes.' + s.id, '');
-      cur.warned = false; cur.overtime = false;
+      var notes = Store.get('rpNotes.' + s.id, '') || '';
+      var supported = !!speechCtor();
+      cur.warned = false;
+      cur.mode = cur.mode || (supported ? 'speak' : 'type');
       body.innerHTML =
-        '<div class="card"><div class="row"><h2 style="margin:0">Presentation</h2><span class="spacer"></span>' +
-          '<button class="btn btn-sm" id="rpPause" aria-label="Pause timer">⏸ Pause</button></div>' +
-          '<div class="timer" id="rpTimer" role="timer" aria-live="off">10:00</div>' +
-          '<p class="sr-only" aria-live="assertive" id="rpTimerSr"></p>' +
-          '<div id="rpWarn"></div>' +
-          '<p class="muted small">Talk to the judge as if they are in front of you. Type your response, or press the mic and speak. You can mix both.</p>' +
-          '<div class="row" style="margin-bottom:.6rem">' +
-            '<button class="btn mic-btn" id="rpMic" aria-pressed="false" aria-label="Start speech to text">🎤 Start speaking</button>' +
-            '<span class="small muted" id="rpMicStatus"></span>' +
+        '<section class="panel">' + timerHTML('Presentation') +
+          '<div class="seg" role="tablist" aria-label="How to respond" style="margin:1.3rem 0 1.1rem">' +
+            '<button role="tab" id="tabSpeak" aria-controls="rpSpeakPane" aria-selected="false">' + icon('mic', 'ico-sm') + ' Speak</button>' +
+            '<button role="tab" id="tabType" aria-selected="false">' + icon('keyboard', 'ico-sm') + ' Type</button>' +
           '</div>' +
-          '<div id="rpSpeechMsg"></div>' +
-          '<label for="rpResponse">Your response</label>' +
-          '<textarea id="rpResponse" style="min-height:240px" placeholder="Hi, I\'m ... Thanks for meeting with me today. I understand that..."></textarea>' +
+          '<div id="rpSpeakPane" role="tabpanel" aria-labelledby="tabSpeak">' +
+            '<div class="dropzone">' +
+              '<button class="mic-big" id="rpMic" aria-pressed="false" aria-label="Start speech to text">' + icon('mic') + '</button>' +
+              '<h3 id="rpMicTitle">Tap to start speaking</h3>' +
+              '<p id="rpMicSub">Talk to the judge like they\'re in the room. Your words appear below.</p>' +
+              '<p class="small muted" style="margin-top:.6rem">Works best in Chrome or Edge · Allow the microphone · Quiet room helps</p>' +
+              '<div id="rpSpeechMsg" style="width:100%;max-width:560px"></div>' +
+            '</div>' +
+          '</div>' +
+          '<label for="rpResponse" style="margin-top:1.2rem" id="rpRespLabel">Your response</label>' +
+          '<textarea id="rpResponse" style="min-height:220px" placeholder="Hi, I\'m … Thanks for meeting with me today. I understand that…"></textarea>' +
           '<p class="interim" id="rpInterim" aria-live="polite"></p>' +
-          '<div class="row"><span class="small muted" id="rpWords">0 words</span><span class="spacer"></span>' +
-          '<button class="btn btn-primary" id="rpSubmit">Finish &amp; review</button></div>' +
-        '</div>' +
-        (notesNow ? '<div class="card"><h3>Your prep notes</h3><div class="transcript-box">' + esc(notesNow) + '</div></div>' : '') +
+          '<div class="row"><span class="muted small" id="rpWords">0 words</span><span class="spacer"></span><button class="btn btn-gold" id="rpSubmit">Finish &amp; review ' + icon('arrow', 'ico-sm') + '</button></div>' +
+        '</section>' +
+        '<section class="panel row" style="gap:1rem"><div class="spacer"><h3 style="margin:0">Need a strong opening?</h3><p class="muted" style="margin:0">Drop in a greeting + problem restatement and make it your own.</p></div>' +
+          '<button class="btn btn-light" id="rpOpener">Use opener ' + icon('arrow', 'ico-sm') + '</button></section>' +
+        (notes ? '<section class="panel"><h2>Your prep notes</h2><div class="transcript-box">' + esc(notes) + '</div></section>' : '') +
         briefHTML(s);
       var resp = U.$('#rpResponse');
-      resp.addEventListener('input', updateWords);
-      U.$('#rpSubmit').addEventListener('click', function () {
-        cur.response = resp.value.trim();
-        setPhase('review');
+      resp.value = cur.response || '';
+      updateWords();
+      resp.addEventListener('input', function () { cur.response = resp.value; updateWords(); });
+      U.$('#tabSpeak').addEventListener('click', function () { setMode('speak'); });
+      U.$('#tabType').addEventListener('click', function () { setMode('type'); resp.focus(); });
+      U.$('#rpOpener').addEventListener('click', function () {
+        var first = s.judge.split(',')[0];
+        var role = s.you.replace(/\.$/, '');
+        var opener = 'Hi ' + first + ', I\'m [your name], ' + role.charAt(0).toLowerCase() + role.slice(1) + '. Thank you for meeting with me today. From what you\'ve shared, ';
+        resp.value = opener + (resp.value ? '\n' + resp.value : '');
+        cur.response = resp.value; updateWords(); setMode('type'); resp.focus();
+        resp.setSelectionRange(opener.length, opener.length);
       });
+      U.$('#rpSubmit').addEventListener('click', function () { cur.response = resp.value.trim(); setPhase('review'); });
       setupSpeech();
-      startTimer(PRESENT_SECONDS, function () {
-        cur.overtime = true;
+      setMode(cur.mode);
+      startTimer(cfg.presentMin * 60, function () {
         U.$('#rpTimer').classList.add('over');
         U.$('#rpWarn').innerHTML = '<div class="alert alert-danger" role="alert">⏰ Time is up! In the real event the judge would stop you here. Wrap up and press "Finish &amp; review".</div>';
         stopListening();
@@ -144,75 +222,86 @@ window.RolePlay = (function () {
     }
 
     if (p === 'review') {
-      var resp2 = cur.response || '';
-      var words = resp2 ? resp2.split(/\s+/).length : 0;
-      var used = vocabUsed(resp2);
+      var r = cur.response || '';
+      var words = r ? r.split(/\s+/).length : 0;
+      var used = vocabUsed(r);
+      var spent = cur.presentSpent ? U.fmtTime(cur.presentSpent) : null;
       body.innerHTML =
-        '<div class="card"><h2 style="margin-top:0">Score yourself</h2>' +
-          '<p class="muted">Read your response, then check each goal you clearly covered. Be as tough as a real judge.</p>' +
-          '<ul class="checklist" id="rpGoalList">' + s.goals.map(function (g, i) {
-            return '<li><input type="checkbox" id="g' + i + '"><label for="g' + i + '">' + esc(g) + '</label></li>';
-          }).join('') + '</ul>' +
-          '<div class="row"><span>Goals covered:</span><span class="score-big" id="rpScore">0/4</span></div>' +
-        '</div>' +
+        '<section class="panel"><div class="row" style="gap:1rem;margin-bottom:1rem"><span class="icon-badge gold">' + icon('trophy') + '</span>' +
+          '<div class="spacer"><h2 style="margin:0">Score yourself</h2><p class="muted" style="margin:0">Check each goal you clearly covered. Be as tough as a real judge.</p></div>' +
+          '<div style="text-align:right"><div class="score-big" id="rpScore">0/4</div><span class="muted small">goals covered</span></div></div>' +
+          '<ul class="checklist" id="rpGoalList">' + s.goals.map(function (g, i) { return '<li><input type="checkbox" id="g' + i + '"><label for="g' + i + '">' + esc(g) + '</label></li>'; }).join('') + '</ul>' +
+          '<div class="row" style="margin-top:1rem"><button class="btn btn-gold" id="rpSave">Save score</button><button class="btn" id="rpAgain">' + icon('reset', 'ico-sm') + ' Try again</button><a class="btn" href="#/roleplays/random">Next scenario ' + icon('arrow', 'ico-sm') + '</a></div>' +
+        '</section>' +
         '<div class="grid-2">' +
-          '<div class="card"><h3>Your response</h3><p class="small muted">' + words + ' words' +
-            (used.length ? ' · Vocabulary spotted: ' + used.map(esc).join(', ') : '') + '</p>' +
-            '<div class="transcript-box">' + (resp2 ? esc(resp2) : '<em>No response recorded.</em>') + '</div></div>' +
-          '<div class="card"><h3>💡 Presentation tips checklist</h3><ul class="checklist">' +
+          '<section class="panel" style="margin:0"><h2>Your response</h2><div class="row small muted" style="margin-bottom:.6rem"><span>' + words + ' words</span>' + (spent ? '<span>· ' + spent + ' used</span>' : '') + '</div>' +
+            (used.length ? '<div class="row" style="gap:.35rem;margin-bottom:.8rem">' + used.map(function (u) { return '<span class="chip">' + esc(u) + '</span>'; }).join('') + '</div>' : '<p class="small muted">No key vocabulary spotted. Try naming the concepts you explain.</p>') +
+            '<div class="transcript-box">' + (r ? esc(r) : '<em>No response recorded.</em>') + '</div></section>' +
+          '<section class="panel" style="margin:0"><h2>Presentation tips</h2><ul class="checklist">' +
             TIPS.map(function (t, i) { return '<li><input type="checkbox" id="t' + i + '"><label for="t' + i + '"><strong>' + esc(t[0]) + ':</strong> ' + esc(t[1]) + '</label></li>'; }).join('') +
-          '</ul></div>' +
+          '</ul></section>' +
         '</div>' +
-        '<div class="card"><h3>🎤 Likely judge follow-up questions</h3><p class="muted small">Answer each one out loud first, then open it to see what a strong answer covers.</p>' +
-          s.followUps.map(function (f, i) {
-            return '<details class="qa"><summary>' + (i + 1) + '. "' + esc(f.q) + '"</summary><p>' + esc(f.tip) + '</p></details>';
-          }).join('') +
-        '</div>' +
-        '<div class="row"><button class="btn btn-primary" id="rpSave">Save score</button>' +
-          '<button class="btn" id="rpAgain">Try this one again</button>' +
-          '<a class="btn" href="#/roleplays/random">Next random scenario</a></div>';
-      var updateScore = function () {
-        var n = U.$all('#rpGoalList input:checked').length;
-        U.$('#rpScore').textContent = n + '/4';
-        return n;
-      };
+        '<section class="panel" style="margin-top:1.1rem"><h2>Likely judge follow-up questions</h2><p class="muted">Answer each one out loud first, then open it to see what a strong answer covers.</p>' +
+          s.followUps.map(function (f, i) { return '<details class="qa"><summary>' + (i + 1) + '. "' + esc(f.q) + '"</summary><p>' + esc(f.tip) + '</p></details>'; }).join('') +
+        '</section>';
+      var updateScore = function () { var n = U.$all('#rpGoalList input:checked').length; U.$('#rpScore').textContent = n + '/4'; return n; };
       U.$all('#rpGoalList input').forEach(function (cb) { cb.addEventListener('change', updateScore); });
       U.$('#rpSave').addEventListener('click', function () {
         var n = updateScore();
-        var h = history();
-        var prev = h[s.id];
+        var h = history(), prev = h[s.id];
         h[s.id] = { best: Math.max(n, prev ? prev.best : 0), last: n, date: new Date().toISOString().slice(0, 10), tries: (prev ? prev.tries : 0) + 1 };
         Store.set('rpHistory', h);
         U.toast('Saved: ' + n + '/4 goals covered');
+        U.$('#rpSave').textContent = 'Saved ✓';
+        U.$('#rpSave').disabled = true;
         if (window.App) App.updateProgress();
       });
-      U.$('#rpAgain').addEventListener('click', function () { setPhase('brief'); window.scrollTo(0, 0); });
+      U.$('#rpAgain').addEventListener('click', function () { cur.response = ''; cur.mode = null; setPhase('brief'); });
     }
-    if (p !== 'brief') window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }
+
+  function setMode(m) {
+    cur.mode = m;
+    var speak = m === 'speak';
+    U.$('#tabSpeak').setAttribute('aria-selected', String(speak));
+    U.$('#tabType').setAttribute('aria-selected', String(!speak));
+    U.$('#rpSpeakPane').classList.toggle('hidden', !speak);
+    U.$('#rpRespLabel').textContent = speak ? 'Live transcript (you can edit it)' : 'Your response';
+    if (!speak) stopListening();
+  }
+
+  function timerHTML(label) {
+    return '<div class="timer-wrap"><div class="timer-ring" id="rpRing" aria-hidden="true"></div>' +
+      '<div><div class="muted small" style="font-weight:700">' + label + '</div><div class="timer" id="rpTimer" role="timer" aria-live="off">0:00</div></div>' +
+      '<span class="spacer"></span><button class="btn btn-sm" id="rpPause" aria-label="Pause timer">' + icon('pause', 'ico-sm') + ' Pause</button></div>' +
+      '<p class="sr-only" aria-live="polite" id="rpTimerSr"></p><div id="rpWarn"></div>';
   }
 
   function startTimer(seconds, onDone) {
-    var el = U.$('#rpTimer');
-    var sr = U.$('#rpTimerSr');
-    var pauseBtn = U.$('#rpPause');
-    var lastMin = null;
+    var el = U.$('#rpTimer'), ring = U.$('#rpRing'), sr = U.$('#rpTimerSr'), pauseBtn = U.$('#rpPause');
+    var warnAt = cur.cfg.warnMin * 60, lastMin = null, phase = cur.phase;
     cur.timer = new U.Countdown(seconds, function (rem) {
       el.textContent = U.fmtTime(rem);
-      if (cur.phase === 'present' && rem <= WARN_AT && rem > 0) {
+      ring.style.setProperty('--p', (rem / seconds * 100).toFixed(1));
+      if (phase === 'present') cur.presentSpent = seconds - rem;
+      if (phase === 'present' && rem <= warnAt && rem > 0) {
         el.classList.add('warn');
+        ring.style.setProperty('--ring', 'var(--warn)');
         if (!cur.warned) {
           cur.warned = true;
-          U.$('#rpWarn').innerHTML = '<div class="alert alert-warn" role="alert">⚠️ 2 minutes left! Start wrapping up and move to your closing.</div>';
+          U.$('#rpWarn').innerHTML = '<div class="alert alert-warn" role="alert">⚠️ ' + cur.cfg.warnMin + ' minute' + (cur.cfg.warnMin === 1 ? '' : 's') + ' left! Start wrapping up and move to your closing.</div>';
         }
       }
+      if (rem <= 0) ring.style.setProperty('--ring', 'var(--danger)');
       var m = Math.ceil(rem / 60);
       if (m !== lastMin && rem > 0) { lastMin = m; sr.textContent = m + (m === 1 ? ' minute' : ' minutes') + ' remaining'; }
     }, onDone);
     cur.timer.start();
     pauseBtn.addEventListener('click', function () {
       if (!cur.timer || cur.timer.finished) return;
-      if (cur.timer.isRunning()) { cur.timer.pause(); pauseBtn.textContent = '▶ Resume'; pauseBtn.setAttribute('aria-label', 'Resume timer'); }
-      else { cur.timer.start(); pauseBtn.textContent = '⏸ Pause'; pauseBtn.setAttribute('aria-label', 'Pause timer'); }
+      if (cur.timer.isRunning()) { cur.timer.pause(); pauseBtn.innerHTML = icon('play', 'ico-sm') + ' Resume'; pauseBtn.setAttribute('aria-label', 'Resume timer'); }
+      else { cur.timer.start(); pauseBtn.innerHTML = icon('pause', 'ico-sm') + ' Pause'; pauseBtn.setAttribute('aria-label', 'Pause timer'); }
     });
   }
 
@@ -225,8 +314,7 @@ window.RolePlay = (function () {
     var t = ' ' + text.toLowerCase().replace(/[^a-z0-9%()\-\s]/g, ' ') + ' ';
     var terms = PFL_GLOSSARY.map(function (g) { return g[0].replace(/\s*\(.*\)$/, ''); })
       .concat(['net pay', 'gross pay', 'APR', 'APY', '401(k)', 'W-2', 'W-4', '1099', 'utilization']);
-    var seen = {};
-    var out = [];
+    var seen = {}, out = [];
     terms.forEach(function (term) {
       var k = term.toLowerCase();
       if (seen[k]) return;
@@ -236,70 +324,48 @@ window.RolePlay = (function () {
     return out.slice(0, 15);
   }
 
-  /* ---------- Speech to text (Web Speech API) ---------- */
+  /* =========================== Speech (Web Speech API) =========================== */
   function speechCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 
   function setupSpeech() {
-    var Ctor = speechCtor();
     var btn = U.$('#rpMic');
-    var msg = U.$('#rpSpeechMsg');
-    if (!Ctor) {
+    if (!speechCtor()) {
       btn.disabled = true;
       btn.setAttribute('aria-label', 'Speech to text not available in this browser');
-      msg.innerHTML = '<div class="alert alert-info">Speech-to-text isn\'t supported in this browser. Try Chrome, Edge or Safari, or just type your response below.</div>';
+      U.$('#rpMicTitle').textContent = 'Speaking isn\'t available here';
+      U.$('#rpMicSub').textContent = 'This browser doesn\'t support speech-to-text.';
+      U.$('#rpSpeechMsg').innerHTML = '<div class="alert alert-info">Try Chrome, Edge or Safari, or switch to the Type tab and type your response.</div>';
       return;
     }
-    btn.addEventListener('click', function () {
-      if (cur.wantListen) stopListening(); else startListening();
-    });
+    btn.addEventListener('click', function () { if (cur.wantListen) stopListening(); else startListening(); });
   }
 
   function startListening() {
     var Ctor = speechCtor();
     if (!Ctor || !cur) return;
     var rec;
-    try {
-      rec = new Ctor();
-    } catch (e) {
-      showSpeechError('Could not start speech recognition.');
-      return;
-    }
-    rec.lang = 'en-US';
+    try { rec = new Ctor(); } catch (e) { showSpeechError('Could not start speech recognition.'); return; }
+    rec.lang = cur.cfg.speechLang || 'en-US';
     rec.continuous = true;
     rec.interimResults = true;
     rec.onresult = handleResult;
     rec.onerror = function (e) {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        showSpeechError('Microphone access was blocked. Allow the mic in your browser settings, or type instead.');
-        cur.wantListen = false;
-      } else if (e.error === 'no-speech') {
-        // harmless: browser will end and we restart below
-      } else if (e.error === 'network') {
-        showSpeechError('Speech recognition needs an internet connection in this browser. You can type instead.');
-        cur.wantListen = false;
-      } else if (e.error !== 'aborted') {
-        showSpeechError('Speech recognition error: ' + e.error + '. You can keep typing.');
-      }
+      if (!cur) return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { cur.wantListen = false; showSpeechError('Microphone access was blocked. Allow the mic in your browser settings, or use the Type tab.'); }
+      else if (e.error === 'network') { cur.wantListen = false; showSpeechError('Speech recognition needs an internet connection in this browser. You can type instead.'); }
+      else if (e.error === 'audio-capture') { cur.wantListen = false; showSpeechError('No microphone was found. Plug one in, or use the Type tab.'); }
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') showSpeechError('Speech recognition error: ' + e.error + '. You can keep typing.');
     };
     rec.onend = function () {
       if (!cur) return;
-      cur.listening = false;
-      // Browsers stop after silence; keep going if the student didn't press stop.
-      if (cur && cur.wantListen && cur.rec === rec && cur.phase === 'present') {
-        try { rec.start(); cur.listening = true; return; } catch (e) {}
-      }
+      if (cur.wantListen && cur.rec === rec && cur.phase === 'present') { try { rec.start(); return; } catch (e) {} }
       micUI(false);
     };
     cur.rec = rec;
     cur.wantListen = true;
-    try {
-      rec.start();
-      cur.listening = true;
-      micUI(true);
-    } catch (e) {
-      cur.wantListen = false;
-      showSpeechError('Could not start the microphone. You can type instead.');
-    }
+    U.$('#rpSpeechMsg').innerHTML = '';
+    try { rec.start(); micUI(true); }
+    catch (e) { cur.wantListen = false; showSpeechError('Could not start the microphone. You can type instead.'); }
   }
 
   function stopListening() {
@@ -307,29 +373,27 @@ window.RolePlay = (function () {
     cur.wantListen = false;
     if (cur.rec) { try { cur.rec.stop(); } catch (e) {} }
     cur.rec = null;
-    cur.listening = false;
     var interim = U.$('#rpInterim');
     if (interim) interim.textContent = '';
     micUI(false);
   }
 
-  /* Exposed so the self-test can feed a fake recognition event. */
   function handleResult(e) {
     var box = U.$('#rpResponse');
-    var interim = '';
     if (!box) return;
+    var interim = '';
     for (var i = e.resultIndex; i < e.results.length; i++) {
-      var r = e.results[i];
-      var text = r[0].transcript;
+      var r = e.results[i], text = r[0].transcript;
       if (r.isFinal) {
-        var v = box.value;
-        var sep = v && !/\s$/.test(v) ? ' ' : '';
         text = text.trim();
-        if (text) box.value = v + sep + text.charAt(0).toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.');
-      } else {
-        interim += text;
-      }
+        if (text) {
+          var v = box.value, sep = v && !/\s$/.test(v) ? ' ' : '';
+          var newSentence = !v.trim() || /[.!?]["')]?\s*$/.test(v);
+          box.value = v + sep + (newSentence ? text.charAt(0).toUpperCase() : text.charAt(0)) + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.');
+        }
+      } else interim += text;
     }
+    if (cur) cur.response = box.value;
     U.$('#rpInterim').textContent = interim ? '…' + interim : '';
     updateWords();
     box.scrollTop = box.scrollHeight;
@@ -339,11 +403,11 @@ window.RolePlay = (function () {
     var btn = U.$('#rpMic');
     if (!btn) return;
     btn.classList.toggle('listening', on);
-    btn.setAttribute('aria-pressed', on);
-    btn.textContent = on ? '⏹ Stop speaking' : '🎤 Start speaking';
+    btn.setAttribute('aria-pressed', String(on));
     btn.setAttribute('aria-label', on ? 'Stop speech to text' : 'Start speech to text');
-    var st = U.$('#rpMicStatus');
-    if (st) st.textContent = on ? 'Listening… speak clearly.' : '';
+    btn.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>' : icon('mic');
+    var t = U.$('#rpMicTitle');
+    if (t && speechCtor()) t.textContent = on ? 'Listening… tap to stop' : 'Tap to start speaking';
   }
 
   function showSpeechError(text) {
@@ -365,8 +429,7 @@ window.RolePlay = (function () {
       var h = history();
       var fresh = PFL_SCENARIOS.filter(function (s) { return !h[s.id]; });
       var pool = fresh.length ? fresh : PFL_SCENARIOS;
-      var pick = pool[Math.floor(Math.random() * pool.length)];
-      location.replace('#/roleplays/' + pick.id);
+      location.replace('#/roleplays/' + pool[Math.floor(Math.random() * pool.length)].id);
       return;
     }
     return renderScenario(main, params[0]);
@@ -374,7 +437,6 @@ window.RolePlay = (function () {
 
   return {
     render: render,
-    // Test hooks (harmless): jump the active timer ahead, or inject a speech result.
     _skip: function (n) { if (cur && cur.timer) cur.timer.skip(n); },
     _speech: handleResult,
     _state: function () { return cur; }

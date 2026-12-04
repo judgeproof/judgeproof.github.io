@@ -1,28 +1,101 @@
-/* Quizzes: per-topic or mixed, with instant feedback and "retry missed". */
+/* Quizzes: pick one or more topics, choose a length, practice with instant feedback, retry misses. */
 window.Quiz = (function () {
-  var esc = U.esc;
+  var esc = U.esc, icon = Art.icon;
   var LETTERS = ['A', 'B', 'C', 'D'];
   var run = null;
 
   function scores() { return Store.get('quizScores', {}) || {}; }
+  function prefs() {
+    var p = Store.get('quizPrefs', null) || {};
+    return { sel: Array.isArray(p.sel) ? p.sel.filter(function (k) { return PFL_QUIZZES[k]; }) : [], size: p.size || 'all', q: p.q || '' };
+  }
+  function tagged(k) { return PFL_QUIZZES[k].map(function (q) { var c = Object.assign({}, q); c.topic = k; return c; }); }
 
+  /* =========================== Bank =========================== */
   function renderList(main) {
+    var p = prefs();
     var sc = scores();
-    var tiles = Object.keys(PFL_QUIZZES).map(function (k) {
-      var r = sc[k];
-      return '<a class="tile" href="#/quizzes/' + k + '">' +
-        '<span class="tile-icon" aria-hidden="true">' + (PFL_GUIDES[k] ? PFL_GUIDES[k].icon : '❓') + '</span>' +
-        '<h3>' + esc(U.topicName(k)) + '</h3>' +
-        '<p>' + PFL_QUIZZES[k].length + ' questions' + (r ? ' · Best: ' + r.best + '%' : '') + '</p></a>';
-    }).join('');
     var total = Object.keys(PFL_QUIZZES).reduce(function (n, k) { return n + PFL_QUIZZES[k].length; }, 0);
     main.innerHTML =
-      '<div class="page-head"><h1>Quizzes</h1><p>' + total + ' original multiple-choice questions. You get instant feedback and an explanation after every answer. Answer order is shuffled each time.</p></div>' +
-      '<div class="row" style="margin-bottom:1rem"><a class="btn btn-primary" href="#/quizzes/mixed">🎲 Mixed quiz (15 random questions)</a>' +
-      (sc.mixed ? '<span class="muted small">Best mixed: ' + sc.mixed.best + '%</span>' : '') + '</div>' +
-      '<div class="grid">' + tiles + '</div>';
+      '<div class="crumb">Practice</div>' +
+      '<div class="page-head"><div class="ph-text"><h1>Quizzes</h1><p>' + total + ' questions across ' + Object.keys(PFL_QUIZZES).length + ' topics</p></div>' +
+        '<div class="ph-actions"><a class="btn" href="#/progress">' + icon('chart', 'ico-sm') + ' Your progress</a></div></div>' +
+      '<div class="section-head" style="margin-top:0"><div><h2>Questions</h2><p>All topics · instant feedback with an explanation for every answer</p></div><span class="spacer"></span>' +
+        '<a class="btn" href="#/quizzes/mixed">' + icon('shuffle', 'ico-sm') + ' Random practice</a></div>' +
+      '<div class="filter-bar">' +
+        '<div class="pill-search">' + icon('search') + '<label for="qzSearch" class="sr-only">Search topics and questions</label><input type="search" id="qzSearch" placeholder="Search questions or topics" value="' + esc(p.q) + '"></div>' +
+        '<div class="pill-select"><label for="qzSize" class="sr-only">Quiz length</label><select id="qzSize"><option value="all">All questions</option><option value="5">5 questions</option><option value="10">10 questions</option><option value="20">20 questions</option></select></div>' +
+        '<button class="btn" id="qzSelAll">Select all</button>' +
+      '</div>' +
+      '<div class="row" style="margin-bottom:.4rem"><span class="muted" id="qzCount" aria-live="polite"></span><span class="spacer"></span><button class="btn btn-primary" id="qzGo">Practice these ' + icon('arrow', 'ico-sm') + '</button></div>' +
+      '<p class="muted small" id="qzHint" style="margin-bottom:1.1rem"></p>' +
+      '<div class="grid" id="qzGrid"></div>';
+    U.$('#qzSize').value = String(p.size);
+
+    var save = function () { Store.set('quizPrefs', p); draw(); };
+    U.$('#qzSearch').addEventListener('input', function (e) { p.q = e.target.value; save(); });
+    U.$('#qzSize').addEventListener('change', function (e) { p.size = e.target.value; save(); });
+    U.$('#qzSelAll').addEventListener('click', function () {
+      var vis = visibleTopics(p);
+      var allOn = vis.every(function (k) { return p.sel.indexOf(k) !== -1; });
+      p.sel = allOn ? p.sel.filter(function (k) { return vis.indexOf(k) === -1; }) : p.sel.concat(vis.filter(function (k) { return p.sel.indexOf(k) === -1; }));
+      save();
+    });
+    U.$('#qzGo').addEventListener('click', function () { location.hash = '#/quizzes/custom'; });
+    draw();
+
+    function draw() {
+      var vis = visibleTopics(p);
+      var q = p.q.trim().toLowerCase();
+      U.$('#qzGrid').innerHTML = vis.length ? vis.map(function (k) {
+        var on = p.sel.indexOf(k) !== -1;
+        var r = sc[k];
+        var matches = q ? PFL_QUIZZES[k].filter(function (x) { return (x.q + ' ' + x.o.join(' ')).toLowerCase().indexOf(q) !== -1; }).length : 0;
+        return '<button class="art-card' + (on ? ' selected' : '') + '" style="--tc:' + Art.color(k) + '" data-k="' + k + '" aria-pressed="' + on + '">' +
+          '<span class="ac-top"><span class="check">' + icon('check') + '</span><span class="ac-count">' + PFL_QUIZZES[k].length + ' questions</span></span>' +
+          '<span class="art">' + Art.topicArt(k) + '</span>' +
+          '<span class="ac-body"><span class="ac-title">' + esc(PFL_TOPICS[k]) + '</span>' +
+            '<p>' + (r ? 'Best ' + r.best + '% · last ' + r.last + '%' : 'Not taken yet') + (matches ? ' · ' + matches + ' match' + (matches === 1 ? '' : 'es') : '') + '</p>' +
+            '<span class="progress green" aria-hidden="true" style="margin-top:.4rem"><span style="width:' + (r ? r.best : 0) + '%"></span></span></span>' +
+        '</button>';
+      }).join('') : '<div class="panel empty" style="grid-column:1/-1"><h3>No topics match</h3><p>Try a different search.</p></div>';
+      U.$all('#qzGrid .art-card').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.getAttribute('data-k'), i = p.sel.indexOf(k);
+          if (i === -1) p.sel.push(k); else p.sel.splice(i, 1);
+          save();
+        });
+      });
+      var pool = poolFromPrefs(p);
+      var n = Math.min(pool.length, p.size === 'all' ? pool.length : +p.size);
+      U.$('#qzCount').textContent = p.sel.length ? n + ' questions selected from ' + p.sel.length + ' topic' + (p.sel.length === 1 ? '' : 's') : (q ? 'Showing topics that match your search' : 'No topics selected');
+      U.$('#qzHint').textContent = p.sel.length ? 'Select more topics to mix them, or press Practice these.' : 'All subjects available · Select one or more topics to build your quiz.';
+      U.$('#qzGo').disabled = !p.sel.length;
+      U.$('#qzSelAll').textContent = vis.length && vis.every(function (k) { return p.sel.indexOf(k) !== -1; }) ? 'Clear selection' : 'Select all';
+    }
   }
 
+  function visibleTopics(p) {
+    var q = p.q.trim().toLowerCase();
+    return Object.keys(PFL_QUIZZES).filter(function (k) {
+      if (!q) return true;
+      if (PFL_TOPICS[k].toLowerCase().indexOf(q) !== -1) return true;
+      return PFL_QUIZZES[k].some(function (x) { return (x.q + ' ' + x.o.join(' ')).toLowerCase().indexOf(q) !== -1; });
+    });
+  }
+
+  function poolFromPrefs(p) {
+    var q = p.q.trim().toLowerCase();
+    var all = [];
+    p.sel.forEach(function (k) { all = all.concat(tagged(k)); });
+    if (q) {
+      var m = all.filter(function (x) { return (x.q + ' ' + x.o.join(' ')).toLowerCase().indexOf(q) !== -1 || PFL_TOPICS[x.topic].toLowerCase().indexOf(q) !== -1; });
+      if (m.length) all = m;
+    }
+    return all;
+  }
+
+  /* =========================== Run =========================== */
   function buildQuestions(list) {
     return U.shuffle(list).map(function (q) {
       var idx = U.shuffle([0, 1, 2, 3].slice(0, q.o.length));
@@ -30,35 +103,32 @@ window.Quiz = (function () {
     });
   }
 
-  function start(main, key, list, isRetry) {
-    run = { key: key, qs: buildQuestions(list), i: 0, correct: 0, missed: [], answered: false, isRetry: !!isRetry };
+  function start(main, key, list, title, isRetry) {
+    run = { key: key, title: title, qs: buildQuestions(list), i: 0, correct: 0, missed: [], answered: false, isRetry: !!isRetry, finished: false, pool: list };
     main.innerHTML =
-      '<p><a href="#/quizzes">← All quizzes</a></p>' +
-      '<div class="page-head"><h1>' + esc(key === 'mixed' ? 'Mixed quiz' : U.topicName(key)) + (isRetry ? ' · Retry missed' : '') + '</h1></div>' +
-      '<div class="card" id="qzCard"></div>';
+      '<div class="crumb"><a href="#/quizzes">Quizzes</a> / ' + esc(title) + '</div>' +
+      '<div class="page-head"><div class="ph-text"><h1>' + esc(title) + (isRetry ? ' · Retry' : '') + '</h1><p id="qzSub"></p></div>' +
+        '<div class="ph-actions"><a class="btn" href="#/quizzes">' + icon('back', 'ico-sm') + ' Exit</a></div></div>' +
+      '<section class="panel" id="qzCard"></section>';
     drawQuestion();
   }
 
   function drawQuestion() {
     var q = run.qs[run.i];
-    var card = U.$('#qzCard');
     var pct = Math.round(run.i / run.qs.length * 100);
-    card.innerHTML =
-      '<div class="row small"><span>Question ' + (run.i + 1) + ' of ' + run.qs.length + '</span><span class="spacer"></span><span>Score: ' + run.correct + '</span></div>' +
-      '<div class="progress" style="margin:.4rem 0 1rem" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>' +
-      (run.key === 'mixed' ? '<span class="chip">' + esc(U.topicName(q.topic)) + '</span>' : '') +
-      '<h2 style="margin-top:.6rem" id="qzQ" tabindex="-1">' + esc(q.src.q) + '</h2>' +
-      '<div class="q-options" role="group" aria-labelledby="qzQ">' +
-        q.options.map(function (o, i) {
-          return '<button class="q-option" data-i="' + i + '"><span class="letter" aria-hidden="true">' + LETTERS[i] + '</span><span>' + esc(o) + '</span></button>';
-        }).join('') +
-      '</div>' +
+    U.$('#qzSub').textContent = 'Question ' + (run.i + 1) + ' of ' + run.qs.length + ' · ' + run.correct + ' correct so far';
+    U.$('#qzCard').innerHTML =
+      '<div class="q-head"><span class="chip" style="background:color-mix(in srgb,' + Art.color(q.topic) + ' 18%,transparent);color:' + Art.color(q.topic) + '">' + esc(U.topicName(q.topic)) + '</span>' +
+        '<div class="progress green" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>' +
+        '<span class="muted small" style="font-weight:700">' + (run.i + 1) + '/' + run.qs.length + '</span></div>' +
+      '<h2 id="qzQ" tabindex="-1" style="font-size:1.35rem;margin-top:.4rem">' + esc(q.src.q) + '</h2>' +
+      '<div class="q-options" role="group" aria-labelledby="qzQ">' + q.options.map(function (o, i) {
+        return '<button class="q-option" data-i="' + i + '"><span class="letter" aria-hidden="true">' + LETTERS[i] + '</span><span>' + esc(o) + '</span></button>';
+      }).join('') + '</div>' +
       '<div id="qzFeedback" aria-live="polite"></div>' +
-      '<div class="row"><span class="small muted">Tip: press A–D or 1–4 to answer, Enter for next.</span><span class="spacer"></span><button class="btn btn-primary hidden" id="qzNext">Next →</button></div>';
+      '<div class="row"><span class="small muted">Press <kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> to answer, <kbd>Enter</kbd> for next.</span><span class="spacer"></span><button class="btn btn-gold hidden" id="qzNext">Next ' + icon('arrow', 'ico-sm') + '</button></div>';
     run.answered = false;
-    U.$all('.q-option', card).forEach(function (b) {
-      b.addEventListener('click', function () { answer(+b.getAttribute('data-i')); });
-    });
+    U.$all('.q-option').forEach(function (b) { b.addEventListener('click', function () { answer(+b.getAttribute('data-i')); }); });
     U.$('#qzNext').addEventListener('click', next);
     U.$('#qzQ').focus();
   }
@@ -66,8 +136,7 @@ window.Quiz = (function () {
   function answer(i) {
     if (run.answered) return;
     run.answered = true;
-    var q = run.qs[run.i];
-    var ok = i === q.answer;
+    var q = run.qs[run.i], ok = i === q.answer;
     if (ok) run.correct++; else run.missed.push(q.src);
     U.$all('.q-option').forEach(function (b, j) {
       b.disabled = true;
@@ -75,10 +144,9 @@ window.Quiz = (function () {
       else if (j === i) { b.classList.add('wrong'); b.setAttribute('aria-label', 'Your answer, incorrect: ' + q.options[j]); }
     });
     U.$('#qzFeedback').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + '"><strong>' +
-      (ok ? '✓ Correct!' : '✗ Not quite. Correct answer: ' + LETTERS[q.answer] + ') ' + esc(q.options[q.answer])) +
-      '</strong>' + esc(q.src.x) + '</div>';
+      (ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + LETTERS[q.answer] + ': ' + esc(q.options[q.answer])) + '</strong>' + esc(q.src.x) + '</div>';
     var nb = U.$('#qzNext');
-    nb.textContent = run.i === run.qs.length - 1 ? 'See results' : 'Next →';
+    nb.innerHTML = (run.i === run.qs.length - 1 ? 'See results ' : 'Next ') + icon('arrow', 'ico-sm');
     nb.classList.remove('hidden');
     nb.focus();
   }
@@ -90,56 +158,49 @@ window.Quiz = (function () {
   }
 
   function finish() {
-    var total = run.qs.length;
-    var pct = Math.round(run.correct / total * 100);
-    if (!run.isRetry) {
-      var sc = scores();
-      var prev = sc[run.key];
-      sc[run.key] = { best: Math.max(pct, prev ? prev.best : 0), last: pct, date: new Date().toISOString().slice(0, 10) };
+    var total = run.qs.length, pct = Math.round(run.correct / total * 100);
+    var saveKey = run.isRetry ? null : run.key;
+    if (saveKey) {
+      var sc = scores(), prev = sc[saveKey];
+      sc[saveKey] = { best: Math.max(pct, prev ? prev.best : 0), last: pct, date: new Date().toISOString().slice(0, 10) };
       Store.set('quizScores', sc);
       if (window.App) App.updateProgress();
     }
-    var msg = pct >= 90 ? 'Outstanding! You know this cold.' : pct >= 70 ? 'Solid work. Review the misses and you\'re there.' : 'Good start. Read the study guide, then try again.';
-    var key = run.key;
-    var missed = run.missed;
-    var card = U.$('#qzCard');
-    card.innerHTML =
-      '<h2 style="margin-top:0" tabindex="-1" id="qzDone">Results</h2>' +
-      '<p class="score-big">' + run.correct + ' / ' + total + ' <span class="muted" style="font-size:1.2rem">(' + pct + '%)</span></p>' +
-      '<p>' + msg + (run.isRetry ? ' <span class="muted small">(Retry rounds don\'t change your best score.)</span>' : '') + '</p>' +
-      (missed.length ? '<h3>Questions you missed</h3><ol>' + missed.map(function (q) {
-        return '<li><strong>' + esc(q.q) + '</strong><br><span class="muted">Answer: ' + esc(q.o[q.a]) + '. ' + esc(q.x) + '</span></li>';
-      }).join('') + '</ol>' : '<p>🎉 Perfect score, nothing missed!</p>') +
-      '<div class="row">' +
-        (missed.length ? '<button class="btn btn-primary" id="qzRetry">Retry ' + missed.length + ' missed</button>' : '') +
-        '<button class="btn" id="qzAgain">Retake full quiz</button>' +
-        (key !== 'mixed' ? '<a class="btn" href="#/guides/' + key + '">Study guide</a>' : '') +
-        '<a class="btn" href="#/quizzes">All quizzes</a>' +
-      '</div>';
+    run.finished = true;
+    var msg = pct >= 90 ? 'Outstanding. You know this cold.' : pct >= 70 ? 'Solid work. Review the misses and you\'re there.' : 'Good start. Read the study guide, then try again.';
+    var key = run.key, missed = run.missed, title = run.title, pool = run.pool;
+    var topicsMissed = {};
+    missed.forEach(function (q) { topicsMissed[q.topic] = (topicsMissed[q.topic] || 0) + 1; });
+    U.$('#qzSub').textContent = 'Finished';
+    U.$('#qzCard').innerHTML =
+      '<div class="row" style="gap:1.8rem;align-items:center"><div class="result-ring" style="--p:' + pct + '"><div><span><strong>' + pct + '%</strong><span class="muted small">' + run.correct + ' of ' + total + '</span></span></div></div>' +
+        '<div class="spacer"><h2 tabindex="-1" id="qzDone" style="margin:0 0 .3rem">Results</h2><p style="margin:0">' + msg + '</p>' +
+        (run.isRetry ? '<p class="muted small" style="margin:.3rem 0 0">Retry rounds don\'t change your best score.</p>' : (saveKey === 'custom' ? '<p class="muted small" style="margin:.3rem 0 0">Custom mixes are saved as your "custom" score. Take a single full topic to update its best score.</p>' : '')) +
+        '<div class="row" style="margin-top:1rem">' +
+          (missed.length ? '<button class="btn btn-gold" id="qzRetry">' + icon('reset', 'ico-sm') + ' Retry ' + missed.length + ' missed</button>' : '') +
+          '<button class="btn" id="qzAgain">Retake</button><a class="btn" href="#/quizzes">All quizzes</a></div></div></div>' +
+      (missed.length ? '<hr class="divider"><h3>Review what you missed</h3>' +
+        '<div class="row" style="gap:.4rem;margin-bottom:.8rem">' + Object.keys(topicsMissed).map(function (k) { return '<a class="chip" href="#/guides/' + k + '">' + esc(U.topicName(k)) + ' · ' + topicsMissed[k] + ' missed → guide</a>'; }).join('') + '</div>' +
+        missed.map(function (q) { return '<details class="qa"><summary>' + esc(q.q) + '</summary><p><strong>Answer:</strong> ' + esc(q.o[q.a]) + '. ' + esc(q.x) + '</p></details>'; }).join('')
+        : '<hr class="divider"><p class="center" style="font-size:1.1rem">🎉 Perfect score, nothing missed!</p>');
     U.$('#qzDone').focus();
     var main = document.getElementById('main');
-    if (missed.length) U.$('#qzRetry').addEventListener('click', function () { start(main, key, missed, true); });
-    U.$('#qzAgain').addEventListener('click', function () { start(main, key, poolFor(key), false); });
-    run.finished = true;
+    if (missed.length) U.$('#qzRetry').addEventListener('click', function () { start(main, key, missed, title, true); });
+    U.$('#qzAgain').addEventListener('click', function () { start(main, key, key === 'mixed' ? mixedPool() : pool, title, false); });
   }
 
-  function poolFor(key) {
-    if (key === 'mixed') {
-      var all = [];
-      Object.keys(PFL_QUIZZES).forEach(function (k) {
-        PFL_QUIZZES[k].forEach(function (q) { var c = Object.assign({}, q); c.topic = k; all.push(c); });
-      });
-      return U.shuffle(all).slice(0, 15);
-    }
-    return PFL_QUIZZES[key];
+  function mixedPool() {
+    var all = [];
+    Object.keys(PFL_QUIZZES).forEach(function (k) { all = all.concat(tagged(k)); });
+    return U.shuffle(all).slice(0, 15);
   }
 
   function onKey(e) {
     if (!run || run.finished) return;
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-    var k = e.key.toUpperCase();
-    var idx = LETTERS.indexOf(k);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toUpperCase(), idx = LETTERS.indexOf(k);
     if (idx === -1 && /^[1-4]$/.test(k)) idx = +k - 1;
     if (idx !== -1 && !run.answered && idx < run.qs[run.i].options.length) { e.preventDefault(); answer(idx); }
     else if (e.key === 'Enter' && run.answered && tag !== 'button' && tag !== 'a') { e.preventDefault(); next(); }
@@ -148,11 +209,17 @@ window.Quiz = (function () {
   function render(main, params) {
     var key = params[0];
     if (!key) { renderList(main); return; }
-    if (key !== 'mixed' && !PFL_QUIZZES[key]) {
-      main.innerHTML = '<div class="card"><h1>Quiz not found</h1><p><a href="#/quizzes">Back to quizzes</a></p></div>';
-      return;
-    }
-    start(main, key, poolFor(key), false);
+    if (key === 'mixed') start(main, 'mixed', mixedPool(), 'Random practice');
+    else if (key === 'custom') {
+      var p = prefs();
+      if (!p.sel.length) { location.replace('#/quizzes'); return; }
+      var pool = poolFromPrefs(p);
+      var size = p.size === 'all' ? pool.length : Math.min(+p.size, pool.length);
+      var full = p.sel.length === 1 && size === PFL_QUIZZES[p.sel[0]].length && !p.q.trim();
+      var list = U.shuffle(pool).slice(0, size);
+      start(main, full ? p.sel[0] : 'custom', list, p.sel.length === 1 ? U.topicName(p.sel[0]) : 'Custom quiz');
+    } else if (PFL_QUIZZES[key]) start(main, key, tagged(key), U.topicName(key));
+    else { main.innerHTML = '<section class="panel empty"><h1>Quiz not found</h1><a class="btn btn-light" href="#/quizzes">All quizzes</a></section>'; return; }
     document.addEventListener('keydown', onKey);
     return function () { document.removeEventListener('keydown', onKey); run = null; };
   }
