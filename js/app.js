@@ -407,7 +407,7 @@ window.App = (function () {
     themeBtn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
     document.getElementById('themeLabel').textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#060D20' : '#f3f6fb');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0B0B0E' : '#F7F4EE');
     Store.set('theme', t);
     var sd = document.getElementById('sDark');
     if (sd) sd.checked = t === 'dark';
