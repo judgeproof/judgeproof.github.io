@@ -191,3 +191,36 @@ section { padding: clamp(3.5rem, 7vw, 6rem) clamp(1.2rem, 5vw, 3rem); max-width:
 }
 @media (max-width: 520px) { .goals { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .goals { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* Night-sky hero: deep blue gradient, soft star dots, a glow at the horizon. White text. */
+.frame {
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255,255,255,.85), transparent 60%),
+    radial-gradient(1px 1px at 28% 62%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 44% 12%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(1px 1px at 58% 78%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1.3px 1.3px at 71% 26%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1px 1px at 86% 54%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.2px 1.2px at 93% 14%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1px 1px at 6% 72%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1px 1px at 36% 36%, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(1px 1px at 64% 46%, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 50% 110%, rgba(86,156,255,.55), transparent 70%),
+    linear-gradient(180deg, #071330 0%, #0B1F4D 55%, #12347A 100%);
+  border-bottom: 0;
+}
+.frame .swoosh { stroke: rgba(255,255,255,.14); stroke-width: 2; }
+.frame .brand, .frame .login { color: #fff; }
+.frame .links a { background: rgba(255,255,255,.08); color: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); backdrop-filter: blur(6px); }
+.frame .links a.on { background: transparent; color: var(--ink); }
+.frame .glider { background: #fff; }
+.frame .btn.small { background: #fff; color: var(--blue-deep); border-color: #fff; }
+.frame .btn.small:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.hero h1 { color: #fff; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+.hero h1 .ln:nth-child(2) { color: #9CC8FF; }
+.badges i { border-color: #0B1F4D; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.hero-sub { color: rgba(255,255,255,.78); }
+.hero .btn:not(.ghost) { background: #fff; color: var(--blue-deep); border-color: #fff; }
+.hero .btn:not(.ghost):hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.hero .btn.ghost { background: rgba(255,255,255,.06); color: #fff; border-color: rgba(255,255,255,.3); }
+.hero .btn.ghost:hover { border-color: #fff; color: #fff; background: rgba(255,255,255,.12); }
