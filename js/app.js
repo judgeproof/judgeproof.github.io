@@ -106,7 +106,7 @@ window.App = (function () {
     main.innerHTML =
       '<section class="dash-banner" aria-labelledby="helloH"><div class="db-in">' +
         '<h1 id="helloH">' + greeting() + (name ? ', ' + esc(name) : '') + '.</h1>' +
-        '<p>Practice Personal Financial Literacy role-plays like the real event, then lock in the concepts.</p>' +
+        '<p>' + esc(EVENT.blurb) + '</p>' +
         '<div class="db-actions"><a class="btn-outline-w" href="#/roleplays/random">' + icon('mic', 'ico-sm') + ' Start a role-play</a>' +
           '<a class="more-link" href="#/cram">Cram mode <span class="mc">' + icon('arrow') + '</span></a></div></div>' +
         '<svg class="db-art" viewBox="0 0 200 200" aria-hidden="true"><path d="M20 150l45-45 30 30 70-80" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="165" cy="55" r="12" fill="#fff"/></svg>' +
@@ -179,7 +179,7 @@ window.App = (function () {
     var body = U.$('#infoBody');
     if (tab === 'event') {
       body.innerHTML =
-        '<section class="panel"><h2>How a PFL role-play works</h2>' +
+        '<section class="panel"><h2>How a ' + EVENT.code + ' role-play works</h2>' +
           '<div class="grid-3">' +
             step(1, 'Read & prep', 'About 10 minutes', 'You get a scenario, a role and a list of goals (performance indicators). Plan and take notes.') +
             step(2, 'Present', 'Up to 10 minutes', 'Meet the judge, who plays a character like a client, parent or boss. Explain, advise and use numbers.') +
@@ -408,7 +408,7 @@ window.App = (function () {
     if (!fn) { notFound(); name = null; }
     else cleanupFn = fn(parts.slice(1)) || null;
     if (location.hash !== prevHash) return;
-    document.title = (name === null ? 'Not found' : titles[name]) + ' · PFL Prep';
+    document.title = (name === null ? 'Not found' : titles[name]) + ' · ' + EVENT.code + ' Prep';
     U.$all('#siteNav a').forEach(function (a) {
       var target = a.getAttribute('href').replace(/^#\/?/, '');
       var active = target === name || (name === 'progress' && target === '');

@@ -40,7 +40,7 @@ window.Exam = (function () {
     var h = history();
     main.innerHTML =
       '<div class="crumb"><a href="#/quizzes">Quizzes</a> / Mock exam</div>' +
-      '<div class="page-head"><div class="ph-text"><h1>Mock exam</h1><p>A timed multiple-choice test like the online PFL exam. No answers shown until you submit.</p></div></div>' +
+      '<div class="page-head"><div class="ph-text"><h1>Mock exam</h1><p>A timed multiple-choice test like ' + EVENT.exam + '. No answers shown until you submit.</p></div></div>' +
       '<div class="ex-modes">' + MODES.map(function (m, i) {
         return '<button class="bt ex-mode' + (i === 0 ? ' bt-hero' : '') + '" data-mode="' + m.id + '"><span class="bt-label">' + esc(m.label) + '</span><span class="ex-n">' + m.n + '<small> questions</small></span><span class="bt-foot">' + m.min + ' minutes · all 7 topics</span><span class="ex-go">Start ' + icon('arrow', 'ico-sm') + '</span></button>';
       }).join('') + '</div>' +

@@ -31,7 +31,7 @@ window.Tutor = (function () {
 
   // Event and study questions the data files don't cover.
   var FAQ = [
-    ['How does a PFL role-play work?', 'You get a scenario, a role and four goals (performance indicators). You have about 10 minutes to prep and take notes, then up to 10 minutes with a judge who plays a character. Near the end the judge asks follow-up questions. Formats vary by event and year, so check your official guidelines.', '#/info'],
+    ['How does a ' + EVENT.code + ' role-play work?', 'You get a scenario, a role and four goals (performance indicators). You have about 10 minutes to prep and take notes, then up to 10 minutes with a judge who plays a character. Near the end the judge asks follow-up questions. Formats vary by event and year, so check your official guidelines.', '#/info'],
     ['How is the role-play scored?', 'Judges mostly score how well you cover each of the listed goals, plus how you communicate: a clear greeting, organized explanation, real numbers from the case, answering questions with a reason, and a strong close. Hit every goal by name and back each one with an example.', '#/info'],
     ['How should I structure my presentation?', 'Greet the judge and introduce yourself. Restate their problem. Give a quick roadmap of the 4 goals. Cover each goal: define the idea simply, then apply it to their numbers. Check in for questions. Close with a one-line recap and one clear next step.', '#/cram'],
     ['What should I do in prep time?', 'Underline the 4 goals. Write one point and one number from the case for each. Jot your opener and closer. Leave space for likely judge questions. Do not write a full script, just keywords.', '#/cram'],
@@ -39,8 +39,8 @@ window.Tutor = (function () {
     ['How do I deal with nerves, or if I blank or freeze?', 'Try box breathing: in 4, hold 4, out 4, hold 4, three times. Memorize your first two sentences. Slow down, because pauses sound confident. If you blank, restate the problem and move to the next goal. The judge wants you to do well.', '#/info'],
     ['What if I don\'t know the answer to a judge question?', 'Pause and say "Great question, let me think." Restate what you do know, connect it to the client\'s situation, and give your best reasoned recommendation. A calm, logical answer scores better than a rushed one.', '#/cram'],
     ['How should I study the night before?', 'Open Cram mode. Read the cheat sheet, do still-learning flashcards, one mixed quiz, one timed role-play out loud, then the judge question drill. Then pack your bag and sleep.', '#/cram'],
-    ['Is there a practice exam or mock test?', 'Yes. Open Mock exam from the Quizzes page. It is a timed multiple-choice test like the online PFL exam: full length (100 questions, 60 minutes), half length, or a 15-minute quick check. You see your score by topic at the end, and misses go to Mistake review.', '#/exam'],
-    ['What topics are on the PFL test?', 'PFL Prep covers seven areas: Earning Income, Spending and Budgeting, Saving, Investing, Credit and Debt, Risk and Insurance, and Taxes.', '#/guides']
+    ['Is there a practice exam or mock test?', 'Yes. Open Mock exam from the Quizzes page. It is a timed multiple-choice test like ' + EVENT.exam + ': full length (100 questions, 60 minutes), half length, or a 15-minute quick check. You see your score by topic at the end, and misses go to Mistake review.', '#/exam'],
+    ['What topics are on the ' + EVENT.code + ' test?', EVENT.code + ' Prep covers ' + Object.keys(PFL_TOPICS).length + ' areas: ' + Object.keys(PFL_TOPICS).map(function (k) { return PFL_TOPICS[k]; }).join(', ') + '.', '#/guides']
   ];
 
   /* ---------- text helpers ---------- */
@@ -256,11 +256,11 @@ window.Tutor = (function () {
     var topic = guessTopic(q);
 
     if (/^(hi|hey|hello|yo|sup|hiya|good (morning|afternoon|evening))\b/.test(l) && l.split(' ').length <= 4)
-      return { html: '<p>Hey! Ask me anything about personal finance or the PFL event, like a term, some math, or how to handle the judge.</p>' + chips(['What is APR?', 'Quiz me on credit', 'How is the role-play scored?']) };
+      return { html: '<p>Hey! Ask me anything about ' + EVENT.name + ', like a term, some math, or how to handle the judge.</p>' + chips(['What is APR?', 'Quiz me on credit', 'How is the role-play scored?']) };
     if (/^(thanks|thank you|thx|ty|ok thanks|cool|nice|got it)\b/.test(l))
       return { html: '<p>Anytime. Want to keep going?</p>' + chips(['Quiz me', 'Tell me more']) };
     if (/who are you|what can you do|^help$|how do (i|you) use/.test(l))
-      return { html: '<p>I\'m PFL Prep\'s study tutor. I answer from this site\'s guides, flashcards, glossary, quizzes and judge questions, all offline. I can:</p><ul><li>Define or compare terms ("Roth vs traditional IRA")</li><li>Work out the math ("$2,000 at 5% for 10 years")</li><li>Quiz you on a topic</li><li>Coach you on the role-play and judge questions</li></ul>' + chips(['Quiz me on taxes', 'What is a deductible?', 'Utilization on $600 balance, $2,000 limit']) };
+      return { html: '<p>I\'m ' + EVENT.code + ' Prep\'s study tutor. I answer from this site\'s guides, flashcards, glossary, quizzes and judge questions, all offline. I can:</p><ul><li>Define or compare terms ("Roth vs traditional IRA")</li><li>Work out the math ("$2,000 at 5% for 10 years")</li><li>Quiz you on a topic</li><li>Coach you on the role-play and judge questions</li></ul>' + chips(['Quiz me on taxes', 'What is a deductible?', 'Utilization on $600 balance, $2,000 limit']) };
 
     if (/quiz me|test me|practice question|ask me a question/.test(l)) return { html: quizMe(topic) };
 
@@ -296,7 +296,7 @@ window.Tutor = (function () {
 
     var res = search(q, topic);
     if (!res.length || res[0].s < 2.2) {
-      return { html: '<p>I couldn\'t find that in PFL Prep\'s study material. I only know what\'s on this site: personal finance topics and the PFL event.</p><p>Try rewording it, or ask about one of these:</p>' + chips(['How is the role-play scored?', 'What is compound interest?', 'Quiz me']) };
+      return { html: '<p>I couldn\'t find that in ' + EVENT.code + ' Prep\'s study material. I only know what\'s on this site for ' + EVENT.name + '.</p><p>Try rewording it, or ask about one of these:</p>' + chips(['How is the role-play scored?', 'What is compound interest?', 'Quiz me']) };
     }
     last.results = res; last.shown = 1; last.topic = res[0].d.topic || topic;
     var top = res[0].d, extra = '';
@@ -335,7 +335,7 @@ window.Tutor = (function () {
 
   function welcome() {
     var n = Settings.get().name;
-    return '<p>Hi' + (n ? ' ' + esc(n) : '') + '! I\'m your study tutor. Ask me about any PFL term, some finance math, or the role-play.</p>' +
+    return '<p>Hi' + (n ? ' ' + esc(n) : '') + '! I\'m your study tutor. Ask me about any ' + EVENT.code + ' term, some math, or the role-play.</p>' +
       chips(['What is the difference between a Roth and traditional IRA?', '$1,000 at 6% for 10 years', 'How is the role-play scored?', 'Quiz me']);
   }
 
@@ -378,11 +378,11 @@ window.Tutor = (function () {
     panel.hidden = true;
     panel.setAttribute('aria-label', 'Study tutor');
     panel.innerHTML =
-      '<header class="tt-head"><span class="tt-avatar">' + Art.icon('spark') + '</span><div><strong>Study tutor</strong><span>Answers from PFL Prep\'s study material</span></div>' +
+      '<header class="tt-head"><span class="tt-avatar">' + Art.icon('spark') + '</span><div><strong>Study tutor</strong><span>Answers from ' + EVENT.code + ' Prep\'s study material</span></div>' +
         '<button class="tt-icon" id="ttClear" title="Clear chat" aria-label="Clear chat">' + Art.icon('reset', 'ico-sm') + '</button>' +
         '<button class="tt-icon" id="ttClose" title="Close" aria-label="Close tutor">&times;</button></header>' +
       '<div class="tt-log" id="ttLog" aria-live="polite"></div>' +
-      '<form class="tt-form" id="ttForm"><label for="ttInput" class="sr-only">Ask the tutor</label><input id="ttInput" autocomplete="off" placeholder="Ask anything about PFL…" maxlength="300"><button class="tt-send" aria-label="Send">' + Art.icon('arrow') + '</button></form>';
+      '<form class="tt-form" id="ttForm"><label for="ttInput" class="sr-only">Ask the tutor</label><input id="ttInput" autocomplete="off" placeholder="Ask anything about ' + EVENT.code + '…" maxlength="300"><button class="tt-send" aria-label="Send">' + Art.icon('arrow') + '</button></form>';
     document.body.appendChild(panel);
     document.body.appendChild(fab);
     log = panel.querySelector('#ttLog');

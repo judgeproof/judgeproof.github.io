@@ -2,12 +2,16 @@
    site still works in private mode, with storage disabled, or when full. */
 window.Store = (function () {
   var PREFIX = 'pfl.';
+  /* Each event keeps its own progress. PFL keeps the original keys so old progress stays. */
+  var SHARED = { settings: 1, themeV2: 1, sidebarCollapsed: 1, event: 1 };
+  var EV = window.EVENT && window.EVENT.id !== 'pfl' ? window.EVENT.id + '.' : '';
+  function full(key) { return PREFIX + (SHARED[key] ? '' : EV) + key; }
   var memory = {}; // fallback when localStorage is unavailable
 
   function get(key, fallback) {
     var raw = null;
     try {
-      raw = localStorage.getItem(PREFIX + key);
+      raw = localStorage.getItem(full(key));
     } catch (e) {
       raw = Object.prototype.hasOwnProperty.call(memory, key) ? memory[key] : null;
     }
@@ -27,7 +31,7 @@ window.Store = (function () {
       return false;
     }
     try {
-      localStorage.setItem(PREFIX + key, raw);
+      localStorage.setItem(full(key), raw);
       return true;
     } catch (e) {
       memory[key] = raw;
@@ -37,7 +41,7 @@ window.Store = (function () {
 
   function remove(key) {
     try {
-      localStorage.removeItem(PREFIX + key);
+      localStorage.removeItem(full(key));
     } catch (e) {
       delete memory[key];
     }

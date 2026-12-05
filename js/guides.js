@@ -26,7 +26,7 @@ window.Guides = (function () {
       '</div>' +
       '<section class="panel">' +
         '<div class="row" style="gap:1rem;margin-bottom:1.3rem"><span class="icon-badge">' + icon('book') + '</span>' +
-          '<div class="spacer"><h2 style="margin:0">Personal finance topics</h2><p class="muted" style="margin:0">' + keys.length + ' guides · ' + nVocab + ' key terms · ' + nForm + ' formulas</p></div>' +
+          '<div class="spacer"><h2 style="margin:0">' + U.esc(EVENT.area) + '</h2><p class="muted" style="margin:0">' + keys.length + ' guides · ' + nVocab + ' key terms · ' + nForm + ' formulas</p></div>' +
           '<a class="btn btn-ghost btn-sm" href="#/info/glossary" aria-label="Open the glossary">' + icon('help', 'ico-sm') + '</a></div>' +
         '<div class="grid-3">' +
           '<div class="stat-card"><div class="stat-label">' + icon('checkCircle') + ' Guides read</div>' +
@@ -145,7 +145,7 @@ window.Guides = (function () {
 
   /* =========================== Cheat sheets =========================== */
   function renderCheat(main, key) {
-    var title = key === 'all' ? 'PFL One-Page Cheat Sheet' : U.topicName(key) + ' Cheat Sheet';
+    var title = key === 'all' ? EVENT.code + ' One-Page Cheat Sheet' : U.topicName(key) + ' Cheat Sheet';
     var body;
     if (key === 'all') {
       body = Object.keys(PFL_GUIDES).map(function (k) {

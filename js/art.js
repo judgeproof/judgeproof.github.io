@@ -11,7 +11,10 @@ window.Art = (function () {
   };
   // Deeper tones for the white theme so labels stay readable.
   var LIGHT = { income: '#B07D00', budgeting: '#5F6B71', saving: '#00873F', investing: '#1172C4', credit: '#C41E36', insurance: '#4E8A13', taxes: '#1C2A47' };
+  // Other events map their topic keys onto these palette/motif keys.
+  function base(t) { return COLORS[t] ? t : ((window.EVENT && EVENT.look && EVENT.look[t]) || t); }
   function color(topic) {
+    topic = base(topic);
     var light = document.documentElement.getAttribute('data-theme') !== 'dark';
     return (light ? LIGHT[topic] : COLORS[topic]) || (light ? '#0A6FD6' : '#E2B45E');
   }
@@ -72,7 +75,7 @@ window.Art = (function () {
 
   function topicArt(topic, opts) {
     var c = color(topic);
-    var motif = MOTIFS[topic] || MOTIFS.income;
+    var motif = MOTIFS[base(topic)] || MOTIFS.income;
     return '<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="stroke-linecap:round;stroke-linejoin:round">' + (opts && opts.noGrid ? '' : grid(c)) + motif(c) + '</svg>';
   }
 
