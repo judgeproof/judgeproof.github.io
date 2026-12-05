@@ -401,12 +401,6 @@ html.lenis, html.lenis body { height: auto; }
   .final { margin: 0 1rem 3rem; border-radius: 22px; }
 }
 
-/* GlassReady trophy mark + frosted glass headline */
+/* GlassReady trophy mark */
 .mark { background: none; overflow: hidden; }
 .mark svg { width: 100%; height: 100%; stroke: none; }
-.hero h1 .ln:nth-child(1), .hero h1 .ln:nth-child(3) {
-  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,.96) 46%, rgba(220,234,255,.62) 54%, rgba(255,255,255,.9) 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
-.hero h1 .glass-gold {
-  background: linear-gradient(180deg, #FFF1C2 0%, #FFD45C 46%, rgba(240,180,40,.7) 54%, #FFE08A 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; }
