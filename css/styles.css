@@ -1204,3 +1204,16 @@ html.lenis, html.lenis body { height: auto; }
 }
 .sb-nav.has-glider a[aria-current="page"]:not(.glide-on) { color: var(--text-2) !important; }
 .sb-nav.has-glider a[aria-current="page"]:not(.glide-on) svg { color: var(--muted) !important; }
+
+/* Pages use more of the screen: wider on computers, slimmer edges on phones */
+main { max-width: 1480px; padding-left: clamp(.75rem, 2.6vw, 2.5rem); padding-right: clamp(.75rem, 2.6vw, 2.5rem); }
+@media (max-width: 700px) {
+  main { padding: 1.1rem .75rem 2.5rem; }
+  .page-head { padding: 1.4rem 1.2rem 2.2rem; border-radius: 22px 22px 50% 50% / 22px 22px 22px 22px; margin-bottom: 1.2rem; }
+  .dash-banner { border-radius: 22px 22px 50% 50% / 22px 22px 22px 22px; }
+}
+@media print { main { padding: 0; max-width: none; } }
+/* Long option names (like voice names) can't push settings wider than the screen */
+.setting, .setting .row { min-width: 0; flex-wrap: wrap; }
+.pill-select { min-width: 0; max-width: 100%; }
+.pill-select select, .setting select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
