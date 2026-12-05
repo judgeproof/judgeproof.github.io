@@ -6,7 +6,7 @@ window.Cram = (function () {
   var PLAN = [
     ['sheet', '#/guides/all/cheat', 'Read the one-page cheat sheet', '10 min · every topic\'s key points and formulas'],
     ['cards', '#/flashcards', 'Flashcards: "still learning" only', '15 min · turn on "Still learning only"'],
-    ['quiz', '#/quizzes/mixed', 'Mixed quiz, 15 questions', '10 min · read every explanation you miss'],
+    ['quiz', '#/exam', 'Mock exam: quick check', '15 min · 25 timed questions, then review every miss'],
     ['rp', '#/roleplays/random', 'One full timed role-play, out loud', '25 min · answer the judge\'s questions too'],
     ['drill', '#drill', 'Judge question drill (below)', '10 min · 5 questions, 30 seconds each'],
     ['script', '#script', 'Memorize your opener and closer', '5 min · say them out loud 3 times'],

@@ -39,6 +39,7 @@ window.Tutor = (function () {
     ['How do I deal with nerves, or if I blank or freeze?', 'Try box breathing: in 4, hold 4, out 4, hold 4, three times. Memorize your first two sentences. Slow down, because pauses sound confident. If you blank, restate the problem and move to the next goal. The judge wants you to do well.', '#/info'],
     ['What if I don\'t know the answer to a judge question?', 'Pause and say "Great question, let me think." Restate what you do know, connect it to the client\'s situation, and give your best reasoned recommendation. A calm, logical answer scores better than a rushed one.', '#/cram'],
     ['How should I study the night before?', 'Open Cram mode. Read the cheat sheet, do still-learning flashcards, one mixed quiz, one timed role-play out loud, then the judge question drill. Then pack your bag and sleep.', '#/cram'],
+    ['Is there a practice exam or mock test?', 'Yes. Open Mock exam from the Quizzes page. It is a timed multiple-choice test like the online PFL exam: full length (100 questions, 60 minutes), half length, or a 15-minute quick check. You see your score by topic at the end, and misses go to Mistake review.', '#/exam'],
     ['What topics are on the PFL test?', 'PFL Prep covers seven areas: Earning Income, Spending and Budgeting, Saving, Investing, Credit and Debt, Risk and Insurance, and Taxes.', '#/guides']
   ];
 

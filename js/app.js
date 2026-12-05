@@ -393,9 +393,10 @@ window.App = (function () {
     guides: function (p) { return Guides.render(main, p); },
     quizzes: function (p) { return Quiz.render(main, p); },
     cram: function () { return Cram.render(main); },
+    exam: function () { return Exam.render(main); },
     info: info, settings: settings, progress: progress, about: about
   };
-  var titles = { '': 'Dashboard', roleplays: 'Role-plays', flashcards: 'Flashcards', guides: 'Learn', quizzes: 'Quizzes', cram: 'Cram mode', info: 'Event info', settings: 'Settings', progress: 'Your progress', about: 'About' };
+  var titles = { '': 'Dashboard', roleplays: 'Role-plays', flashcards: 'Flashcards', guides: 'Learn', quizzes: 'Quizzes', cram: 'Cram mode', exam: 'Mock exam', info: 'Event info', settings: 'Settings', progress: 'Your progress', about: 'About' };
 
   function route() {
     if (typeof cleanupFn === 'function') { try { cleanupFn(); } catch (e) {} }

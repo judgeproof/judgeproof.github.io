@@ -48,7 +48,7 @@ window.Quiz = (function () {
     main.innerHTML =
       '<div class="crumb">Practice</div>' +
       '<div class="page-head"><div class="ph-text"><h1>Quizzes</h1><p>' + total + ' questions across ' + Object.keys(PFL_QUIZZES).length + ' topics</p></div>' +
-        '<div class="ph-actions"><a class="btn" href="#/progress">' + icon('chart', 'ico-sm') + ' Your progress</a></div></div>' +
+        '<div class="ph-actions"><a class="btn btn-primary" href="#/exam">' + icon('clock', 'ico-sm') + ' Mock exam</a><a class="btn" href="#/progress">' + icon('chart', 'ico-sm') + ' Your progress</a></div></div>' +
       mistakeBanner() +
       '<div class="section-head" style="margin-top:0"><div><h2>Questions</h2><p>All topics · instant feedback with an explanation for every answer</p></div><span class="spacer"></span>' +
         '<a class="btn" href="#/quizzes/mixed">' + icon('shuffle', 'ico-sm') + ' Random practice</a></div>' +
