@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · GlassReady</title>
+  <meta name="description" content="Create a free GlassReady account to practice DECA role-plays, case studies and exams, with progress saved on every device.">
+  <meta name="theme-color" content="#0B2E6E">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%235B9BF0'/><stop offset='1' stop-color='%231565D8'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><path d='M32 12 L44 26 L32 44 L20 26 Z' fill='%23fff' fill-opacity='.92'/><path d='M32 12 L44 26 L32 26 Z' fill='%23fff' fill-opacity='.55'/><path d='M20 26 L32 26 L32 44 Z' fill='%23CFE0FB'/><rect x='24' y='46' width='16' height='5' rx='2' fill='%23FFD45C'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/auth.css">
+  <script src="js/firebase-config.js"></script>
+  <script src="js/event-list.js"></script>
+</head>
+<body>
+  <svg class="swoosh" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 470 C 220 180, 470 120, 620 300 S 960 560, 1260 140"/></svg>
+
+  <a class="brand" href="index.html" aria-label="GlassReady home">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="gra" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B9BF0"/><stop offset="1" stop-color="#1565D8"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gra)"/><path d="M32 12 L44 26 L32 44 L20 26 Z" fill="#fff" fill-opacity=".92"/><path d="M32 12 L44 26 L32 26 Z" fill="#fff" fill-opacity=".55"/><path d="M20 26 L32 26 L32 44 Z" fill="#CFE0FB"/><rect x="24" y="46" width="16" height="5" rx="2" fill="#FFD45C"/></svg></span>GlassReady
+  </a>
+
+  <main class="card" id="card" aria-live="polite">
+
+    <!-- Step 1: account -->
+    <section id="stepAccount">
+      <div class="tabs" role="tablist" aria-label="Sign up or log in">
+        <button type="button" role="tab" id="tabUp" aria-selected="true">Sign up</button>
+        <button type="button" role="tab" id="tabIn" aria-selected="false">Log in</button>
+        <span class="tab-glider" aria-hidden="true"></span>
+      </div>
+      <h1 id="authTitle">Create your free account</h1>
+      <p class="sub" id="authSub">Your progress saves to your account, so it works on any device.</p>
+
+      <button type="button" class="btn-google" id="googleBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        <span id="googleLabel">Sign up with Google</span>
+      </button>
+
+      <div class="or"><span>or use email</span></div>
+
+      <form id="emailForm" novalidate>
+        <label class="field"><span>Email</span><input type="email" id="email" autocomplete="email" placeholder="you@school.org" required></label>
+        <label class="field"><span>Password</span><input type="password" id="password" autocomplete="new-password" placeholder="At least 6 characters" required minlength="6"></label>
+        <button type="button" class="linkish" id="forgotBtn" hidden>Forgot password?</button>
+        <p class="msg" id="accountMsg" role="alert"></p>
+        <button type="submit" class="btn-main" id="emailBtn">Create account</button>
+      </form>
+      <p class="fine">Free forever. We never sell or share your info.</p>
+    </section>
+
+    <!-- Step 2: profile -->
+    <section id="stepProfile" hidden>
+      <p class="step-tag">Last step</p>
+      <h1>Tell us about you</h1>
+      <p class="sub">This sets up your dashboard. You can change it later in Settings.</p>
+      <form id="profileForm" novalidate>
+        <label class="field"><span>First name <em>optional</em></span><input type="text" id="pName" maxlength="30" autocomplete="given-name" placeholder="Shown on your dashboard"></label>
+        <label class="field"><span>School or DECA chapter</span><input type="text" id="pSchool" maxlength="80" autocomplete="organization" placeholder="Lincoln High School" required></label>
+        <div class="row2">
+          <label class="field"><span>Grade</span>
+            <select id="pGrade" required>
+              <option value="">Choose</option>
+              <option>9th</option><option>10th</option><option>11th</option><option>12th</option>
+              <option>College</option><option>Middle school</option><option>Advisor or teacher</option><option>Other</option>
+            </select></label>
+          <label class="field"><span>Main event</span><select id="pEvent" required><option value="">Choose</option></select></label>
+        </div>
+        <p class="msg" id="profileMsg" role="alert"></p>
+        <button type="submit" class="btn-main" id="profileBtn">Start practicing</button>
+      </form>
+    </section>
+
+    <!-- Accounts not configured yet -->
+    <section id="stepOff" hidden>
+      <h1>Sign-up is almost ready</h1>
+      <p class="sub">Accounts aren't switched on yet. You can still use the app in the meantime.</p>
+      <a class="btn-main" href="app.html#/">Open the app</a>
+    </section>
+  </main>
+
+  <p class="foot">Unofficial student-made study resource. Not affiliated with or endorsed by DECA Inc.</p>
+
+  <script type="module" src="js/auth-page.js"></script>
+</body>
+</html>

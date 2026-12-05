@@ -7,23 +7,7 @@
     ['Team decision making', 'Case studies with a partner', 'var(--c-mkt)'],
     ['Personal finance', 'PFL', 'var(--c-fin)']
   ];
-  // [id, code, name, group, cluster]
-  var EVENTS = [
-    ['pbm', 'PBM', 'Principles of Business Management', 0, 'bm'], ['pfn', 'PFN', 'Principles of Finance', 0, 'fin'],
-    ['pht', 'PHT', 'Principles of Hospitality & Tourism', 0, 'hosp'], ['pmk', 'PMK', 'Principles of Marketing', 0, 'mkt'],
-    ['act', 'ACT', 'Accounting Applications', 1, 'fin'], ['bfs', 'BFS', 'Business Finance', 1, 'fin'],
-    ['hrm', 'HRM', 'Human Resources Management', 1, 'bm'], ['ent', 'ENT', 'Entrepreneurship', 1, 'ent'],
-    ['hlm', 'HLM', 'Hotel & Lodging Management', 1, 'hosp'], ['qsrm', 'QSRM', 'Quick Serve Restaurant Management', 1, 'hosp'],
-    ['rfsm', 'RFSM', 'Restaurant & Food Service Management', 1, 'hosp'], ['aam', 'AAM', 'Apparel & Accessories Marketing', 1, 'mkt'],
-    ['asm', 'ASM', 'Automotive Services Marketing', 1, 'mkt'], ['bsm', 'BSM', 'Business Services Marketing', 1, 'mkt'],
-    ['fms', 'FMS', 'Food Marketing', 1, 'mkt'], ['mcs', 'MCS', 'Marketing Communications', 1, 'mkt'],
-    ['rms', 'RMS', 'Retail Merchandising', 1, 'mkt'], ['sem', 'SEM', 'Sports & Entertainment Marketing', 1, 'mkt'],
-    ['bltdm', 'BLTDM', 'Business Law & Ethics', 2, 'bm'], ['btdm', 'BTDM', 'Buying & Merchandising', 2, 'mkt'],
-    ['etdm', 'ETDM', 'Entrepreneurship', 2, 'ent'], ['ftdm', 'FTDM', 'Financial Services', 2, 'fin'],
-    ['htdm', 'HTDM', 'Hospitality Services', 2, 'hosp'], ['mtdm', 'MTDM', 'Marketing Management', 2, 'mkt'],
-    ['stdm', 'STDM', 'Sports & Entertainment Marketing', 2, 'mkt'], ['ttdm', 'TTDM', 'Travel & Tourism', 2, 'hosp'],
-    ['pfl', 'PFL', 'Personal Financial Literacy', 3, 'pfl']
-  ];
+  var EVENTS = window.GR_EVENT_LIST || []; // js/event-list.js
   var cats = document.getElementById('evCats'), list = document.getElementById('evList'),
       search = document.getElementById('evSearch'), empty = document.getElementById('evEmpty');
   if (!list) return;

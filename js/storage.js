@@ -32,6 +32,7 @@ window.Store = (function () {
     }
     try {
       localStorage.setItem(full(key), raw);
+      if (window.GRSync) window.GRSync.schedule(); // account sync (js/account.js)
       return true;
     } catch (e) {
       memory[key] = raw;
@@ -42,6 +43,7 @@ window.Store = (function () {
   function remove(key) {
     try {
       localStorage.removeItem(full(key));
+      if (window.GRSync) window.GRSync.schedule();
     } catch (e) {
       delete memory[key];
     }

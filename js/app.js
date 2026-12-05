@@ -225,7 +225,8 @@ window.App = (function () {
     var s = Settings.get();
     var theme = document.documentElement.getAttribute('data-theme');
     main.innerHTML =
-      '<div class="page-head"><div class="ph-text"><h1>Settings</h1><p>Everything saves in this browser only. No account needed.</p></div></div>' +
+      '<div class="page-head"><div class="ph-text"><h1>Settings</h1><p>' + (ACCOUNTS ? 'Your progress saves to your account, so it works on any device.' : 'Everything saves in this browser only.') + '</p></div></div>' +
+      (ACCOUNTS ? '<section class="panel" id="acctPanel"><h2>Account</h2><p class="muted">Loading your account…</p></section>' : '') +
       '<section class="panel"><h2>Profile &amp; look</h2>' +
         setting('Display name', 'Shown in the sidebar and on your dashboard.', '<input type="text" id="sName" maxlength="30" placeholder="Your first name" value="' + esc(s.name) + '">') +
         setting('Dark mode', 'Switch between the dark and light theme.', sw('sDark', theme !== 'light')) +
@@ -320,7 +321,35 @@ window.App = (function () {
       r.readAsText(f);
     });
     U.$('#sReset').addEventListener('click', resetAll);
+    fillAccount();
   }
+
+  /* ---------- Account panel (accounts come from js/account.js) ---------- */
+  var ACCOUNTS = !!(window.GR_FIREBASE && window.GR_FIREBASE.apiKey);
+  var GRADES = ['9th', '10th', '11th', '12th', 'College', 'Middle school', 'Advisor or teacher', 'Other'];
+  function fillAccount() {
+    var box = U.$('#acctPanel'), A = window.GRAccount;
+    if (!box || !A) return;
+    var p = A.profile || {};
+    box.innerHTML = '<h2>Account</h2>' +
+      setting('Signed in as', esc(A.email || 'Google account'), '<button class="btn btn-sm" id="aOut">Log out</button>') +
+      setting('School or DECA chapter', 'Helps us see which chapters use GlassReady.', '<input type="text" id="aSchool" maxlength="80" value="' + esc(p.school || '') + '">') +
+      setting('Grade', 'Change it when the school year changes.', '<div class="pill-select"><select id="aGrade">' + GRADES.map(function (g) { return '<option' + (p.grade === g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></div>') +
+      setting('Delete account', 'Permanently deletes your account, profile and saved progress.', '<button class="btn btn-sm btn-danger" id="aDelete">Delete</button>');
+    function saveProf() {
+      var school = U.$('#aSchool').value.trim(), grade = U.$('#aGrade').value;
+      if (!school) { U.toast('Add your school or chapter'); return; }
+      A.updateProfile({ school: school, grade: grade }).then(function () { U.toast('Account updated'); }, function (e) { U.toast(A.niceError(e)); });
+    }
+    U.$('#aSchool').addEventListener('change', saveProf);
+    U.$('#aGrade').addEventListener('change', saveProf);
+    U.$('#aOut').addEventListener('click', function () { A.signOut(); });
+    U.$('#aDelete').addEventListener('click', function () {
+      if (!confirm('Delete your GlassReady account and all saved progress? This cannot be undone.')) return;
+      A.deleteAccount().catch(function (e) { U.toast(A.niceError(e)); });
+    });
+  }
+  document.addEventListener('gr:account', fillAccount);
   function DATA_KEYS() { return ['fcMastered', 'fcPrefs', 'quizScores', 'quizPrefs', 'rpHistory', 'rpFilters', 'guidesRead', 'settings'].concat(PFL_SCENARIOS.map(function (s) { return 'rpNotes.' + s.id; })); }
   function setting(title, sub, control) {
     return '<div class="setting"><div class="st-text"><strong>' + title + '</strong><span>' + sub + '</span></div>' + control + '</div>';
@@ -364,7 +393,7 @@ window.App = (function () {
       '<section class="panel"><p>GlassReady helps students practice for DECA competitive events: role-plays and case studies: timed prep and presentation, speaking or typing your answer, scoring yourself on the goals, and drilling the concepts with flashcards, quizzes and study guides.</p>' +
       '<p><strong>Unofficial student-made study resource. Not affiliated with or endorsed by DECA Inc.</strong> All flashcards, scenarios, quiz questions and explanations are original. Nothing here is copied from official exams, practice tests, past role-plays or official performance indicators. For official rules and materials, use your chapter advisor and official event guidelines.</p>' +
       '<p>Financial figures such as interest rates, deposit insurance limits, tax brackets and contribution limits change over time. Always check current figures from official sources. Nothing on this site is personal financial advice.</p>' +
-      '<h2>Privacy</h2><p>No accounts, no tracking, no server. Progress is stored only in this browser. Speech-to-text uses your browser\'s built-in feature; some browsers send audio to their own service to transcribe it. Fonts load from Google Fonts.</p>' +
+      '<h2>Privacy</h2><p>' + (ACCOUNTS ? 'You sign in with Google or an email and password. Your profile (optional first name, school or chapter, grade and main event) and your progress are stored in your GlassReady account, which runs on Google Firebase, so they work on any device. Nothing is sold, shared or used for ads, and you can delete your account and everything in it from Settings at any time.' : 'No accounts, no tracking, no server. Progress is stored only in this browser.') + ' Speech-to-text uses your browser\'s built-in feature; some browsers send audio to their own service to transcribe it. Fonts load from Google Fonts.</p>' +
       '<h2>Contribute</h2><p>All content lives in simple files in the <code>data/</code> folder, so adding a flashcard, scenario or quiz question means copying one entry and editing it.</p>' +
       '<a class="btn" href="https://github.com/sourishde17-netizen/glassready" target="_blank" rel="noopener">View source / suggest content ' + icon('external', 'ico-sm') + '</a></section>';
   }

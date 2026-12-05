@@ -1,0 +1,73 @@
+/* GlassReady sign-up / log-in page. Same blue hero look as the landing page. */
+:root {
+  --blue: #1565D8; --blue-deep: #0B4AA8; --ink: #0F1B33; --muted: #5A6478; --line: #E3E8F0; --gold: #FFD45C;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); line-height: 1.55;
+  display: flex; flex-direction: column; align-items: center; padding: 1.25rem 1rem 1.5rem;
+  background:
+    radial-gradient(ellipse 60% 50% at 85% 10%, rgba(91,155,240,.45), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 10% 100%, rgba(59,130,230,.4), transparent 70%),
+    linear-gradient(160deg, #071A44 0%, #0B2E6E 45%, #1565D8 100%);
+  background-attachment: fixed;
+  position: relative; overflow-x: hidden;
+}
+.swoosh { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; fill: none; stroke: rgba(255,255,255,.22); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.brand { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: .6rem; color: #fff; font-weight: 800; font-size: 1.15rem; text-decoration: none; letter-spacing: -.01em; }
+.mark { width: 38px; height: 38px; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
+.mark svg { width: 100%; height: 100%; display: block; }
+
+.card {
+  position: relative; z-index: 1; width: 100%; max-width: 440px; margin: clamp(1.5rem, 6vh, 4rem) 0 1.5rem;
+  background: #fff; border-radius: 24px; padding: clamp(1.4rem, 4vw, 2.2rem);
+  box-shadow: 0 30px 80px rgba(3,14,40,.45), 0 0 0 1px rgba(255,255,255,.4);
+  animation: rise .6s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; margin: 1.1rem 0 .35rem; }
+.sub { color: var(--muted); margin: 0 0 1.2rem; font-size: .95rem; }
+
+.tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: #F1F4F9; border-radius: 999px; padding: 4px; }
+.tabs button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-weight: 700; font-size: .92rem; padding: .55rem; border-radius: 999px; color: var(--muted); cursor: pointer; transition: color .25s; }
+.tabs button[aria-selected="true"] { color: #fff; }
+.tab-glider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--blue); box-shadow: 0 4px 12px rgba(21,101,216,.35); transition: transform .35s cubic-bezier(.3,.9,.3,1); }
+.tabs.in .tab-glider { transform: translateX(100%); }
+
+.btn-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: .65rem; font: inherit; font-weight: 700; font-size: .98rem; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: .8rem 1rem; cursor: pointer; transition: border-color .2s, background .2s, transform .1s; }
+.btn-google:hover { border-color: #C9D3E2; background: #F8FAFD; }
+.btn-google:active { transform: scale(.99); }
+.btn-google svg { width: 20px; height: 20px; }
+
+.or { display: flex; align-items: center; gap: .8rem; color: #8A93A5; font-size: .82rem; margin: 1.1rem 0; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.field { display: block; margin-bottom: .85rem; }
+.field span { display: block; font-weight: 700; font-size: .86rem; margin-bottom: .3rem; }
+.field em { font-style: normal; font-weight: 500; color: #8A93A5; margin-left: .3rem; }
+.field input, .field select { width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: #F7F9FC; border: 1.5px solid var(--line); border-radius: 12px; padding: .7rem .85rem; transition: border-color .2s, box-shadow .2s, background .2s; }
+.field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5' fill='none' stroke='%235A6478' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; background-size: 18px; padding-right: 2.2rem; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--blue); background-color: #fff; box-shadow: 0 0 0 4px rgba(21,101,216,.14); }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: #D9363E; }
+.row2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: .75rem; }
+
+.btn-main { display: block; width: 100%; text-align: center; text-decoration: none; font: inherit; font-weight: 800; font-size: 1rem; color: #fff; background: var(--blue); border: 0; border-radius: 14px; padding: .85rem 1rem; margin-top: .4rem; cursor: pointer; box-shadow: 0 10px 24px rgba(21,101,216,.35); transition: background .2s, transform .1s, opacity .2s; }
+.btn-main:hover { background: var(--blue-deep); }
+.btn-main:active { transform: scale(.99); }
+.btn-main[aria-busy="true"], .btn-google[aria-busy="true"] { opacity: .6; pointer-events: none; }
+
+.linkish { border: 0; background: none; font: inherit; font-size: .85rem; font-weight: 600; color: var(--blue); padding: 0; cursor: pointer; margin: -.3rem 0 .6rem; }
+.linkish:hover { text-decoration: underline; }
+.msg { min-height: 0; margin: 0; color: #C42B33; font-size: .88rem; font-weight: 600; }
+.msg:not(:empty) { margin: 0 0 .5rem; }
+.msg.ok { color: #1E7B3A; }
+.fine { text-align: center; color: #8A93A5; font-size: .8rem; margin: 1rem 0 0; }
+.step-tag { display: inline-block; margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); background: #EAF2FD; border-radius: 999px; padding: .25rem .7rem; }
+#stepProfile h1 { margin-top: .7rem; }
+
+.foot { position: relative; z-index: 1; margin-top: auto; color: rgba(255,255,255,.75); font-size: .78rem; text-align: center; max-width: 440px; }
+
+@media (max-width: 420px) { .row2 { grid-template-columns: 1fr; gap: 0; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .tab-glider { transition: none; } }
