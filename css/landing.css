@@ -224,3 +224,5 @@ section { padding: clamp(3.5rem, 7vw, 6rem) clamp(1.2rem, 5vw, 3rem); max-width:
 .hero .btn:not(.ghost):hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 .hero .btn.ghost { background: rgba(255,255,255,.06); color: #fff; border-color: rgba(255,255,255,.3); }
 .hero .btn.ghost:hover { border-color: #fff; color: #fff; background: rgba(255,255,255,.12); }
+
+.copy .kicker, p.kicker { color: #fff; }
