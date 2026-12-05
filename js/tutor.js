@@ -1,4 +1,4 @@
-/* Study tutor: a chat that answers from PFL Prep's own material (guides, flashcards,
+/* Study tutor: a chat that answers from GlassReady's own material (guides, flashcards,
    glossary, quizzes, judge questions, event tips). Runs fully offline, no AI service.
    It defines terms, compares two terms, works through finance math step by step,
    quizzes you, and points to the right page to read more. */

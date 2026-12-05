@@ -294,12 +294,12 @@ window.App = (function () {
       save(); U.toast('Timer defaults restored');
     });
     U.$('#sExport').addEventListener('click', function () {
-      var data = { app: 'pfl-prep', version: 1, exported: new Date().toISOString(), data: {} };
+      var data = { app: 'glassready', version: 1, exported: new Date().toISOString(), data: {} };
       DATA_KEYS().forEach(function (k) { var v = Store.get(k, null); if (v !== null) data.data[k] = v; });
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'pfl-prep-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'glassready-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });
@@ -310,12 +310,12 @@ window.App = (function () {
       r.onload = function () {
         try {
           var obj = JSON.parse(r.result);
-          if (!obj || obj.app !== 'pfl-prep' || typeof obj.data !== 'object') throw new Error('bad file');
+          if (!obj || (obj.app !== 'pfl-prep' && obj.app !== 'glassready') || typeof obj.data !== 'object') throw new Error('bad file');
           var allowed = DATA_KEYS();
           Object.keys(obj.data).forEach(function (k) { if (allowed.indexOf(k) !== -1) Store.set(k, obj.data[k]); });
           U.toast('Backup restored');
           route();
-        } catch (err) { U.toast('That file is not a PFL Prep backup'); }
+        } catch (err) { U.toast('That file is not a GlassReady backup'); }
       };
       r.readAsText(f);
     });
@@ -361,12 +361,12 @@ window.App = (function () {
   function about() {
     main.innerHTML =
       '<div class="page-head"><div class="ph-text"><h1>About</h1><p>A free, student-made study project.</p></div></div>' +
-      '<section class="panel"><p>PFL Prep helps students practice Personal Financial Literacy role-plays: timed prep and presentation, speaking or typing your answer, scoring yourself on the goals, and drilling the concepts with flashcards, quizzes and study guides.</p>' +
+      '<section class="panel"><p>GlassReady helps students practice for DECA competitive events: role-plays and case studies: timed prep and presentation, speaking or typing your answer, scoring yourself on the goals, and drilling the concepts with flashcards, quizzes and study guides.</p>' +
       '<p><strong>Unofficial student-made study resource. Not affiliated with or endorsed by DECA Inc.</strong> All flashcards, scenarios, quiz questions and explanations are original. Nothing here is copied from official exams, practice tests, past role-plays or official performance indicators. For official rules and materials, use your chapter advisor and official event guidelines.</p>' +
       '<p>Financial figures such as interest rates, deposit insurance limits, tax brackets and contribution limits change over time. Always check current figures from official sources. Nothing on this site is personal financial advice.</p>' +
       '<h2>Privacy</h2><p>No accounts, no tracking, no server. Progress is stored only in this browser. Speech-to-text uses your browser\'s built-in feature; some browsers send audio to their own service to transcribe it. Fonts load from Google Fonts.</p>' +
       '<h2>Contribute</h2><p>All content lives in simple files in the <code>data/</code> folder, so adding a flashcard, scenario or quiz question means copying one entry and editing it.</p>' +
-      '<a class="btn" href="https://github.com/sourishde17-netizen/pfl-prep" target="_blank" rel="noopener">View source / suggest content ' + icon('external', 'ico-sm') + '</a></section>';
+      '<a class="btn" href="https://github.com/sourishde17-netizen/glassready" target="_blank" rel="noopener">View source / suggest content ' + icon('external', 'ico-sm') + '</a></section>';
   }
 
   function notFound() {
@@ -408,7 +408,7 @@ window.App = (function () {
     if (!fn) { notFound(); name = null; }
     else cleanupFn = fn(parts.slice(1)) || null;
     if (location.hash !== prevHash) return;
-    document.title = (name === null ? 'Not found' : titles[name]) + ' · ' + EVENT.code + ' Prep';
+    document.title = (name === null ? 'Not found' : titles[name]) + ' · ' + EVENT.code + ' · GlassReady';
     U.$all('#siteNav a').forEach(function (a) {
       var target = a.getAttribute('href').replace(/^#\/?/, '');
       var active = target === name || (name === 'progress' && target === '');

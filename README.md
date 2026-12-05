@@ -1,6 +1,6 @@
-# PFL Role-Play Prep
+# GlassReady
 
-A free study site for students preparing for Personal Financial Literacy role-play events. It is plain HTML, CSS and JavaScript, with no build step and no backend.
+A free study site for students preparing for DECA competitive events: role-plays, team case studies, cluster exams and Personal Financial Literacy. It is plain HTML, CSS and JavaScript, with no build step and no backend.
 
 > Unofficial student-made study resource. Not affiliated with or endorsed by DECA Inc.
 
