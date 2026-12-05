@@ -129,7 +129,7 @@
 /* Smooth, eased scrolling for wheel and anchor links. Skipped for reduced motion or if the library didn't load. */
 (function () {
   if (!window.Lenis || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  var lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
+  var lenis = window.lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
   function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
   requestAnimationFrame(raf);
   document.addEventListener('click', function (e) {
