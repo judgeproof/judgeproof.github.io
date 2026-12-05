@@ -1,163 +1,167 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PFL Prep · Personal Financial Literacy Role-Play Practice</title>
-  <meta name="description" content="Free, unofficial study app for students preparing for Personal Financial Literacy role-play events: timed practice role-plays, flashcards, quizzes and study guides.">
+  <title>PFL Prep · Free role-play, case study and exam practice for DECA events</title>
+  <meta name="description" content="Free, unofficial practice for DECA competitive events: timed role-plays and case studies with judge questions, cluster exam practice, flashcards and study guides.">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231565D8'/><path d='M7 21l6-6 4 4 8-9' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='25' cy='10' r='2.6' fill='%23FFD45C'/></svg>">
+  <script>
+    // Old links like /#/flashcards belong to the app, which now lives at app.html.
+    if (/^#\//.test(location.hash) && location.hash.length > 2) location.replace('app.html' + location.hash);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css">
-  <script>
-    // Apply saved theme, sidebar and motion settings before paint.
-    (function () {
-      var d = document.documentElement, t = null, c = null, s = null;
-      try {
-        t = JSON.parse(localStorage.getItem('pfl.themeV2'));
-        c = JSON.parse(localStorage.getItem('pfl.sidebarCollapsed'));
-        s = JSON.parse(localStorage.getItem('pfl.settings'));
-      } catch (e) {}
-      d.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-      if (c) d.classList.add('sb-collapsed');
-      if (s && s.reduceMotion) d.classList.add('reduce-motion');
-    })();
-  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip" href="#top">Skip to content</a>
 
-  <header class="topbar">
-    <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-    <a href="#/" class="brand">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16.5l5-5 3.5 3.5L19 8.5"/><circle class="gold" cx="19" cy="8.5" r=".6"/></svg></span>
-      <span>PFL Prep</span>
+  <a class="announce" href="#events"><span class="dot"></span>New: 8 team decision making events <span class="go">Try one →</span></a>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="PFL Prep home">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16.5l5-5 3.5 3.5L19 8.5"/><circle cx="19" cy="8.5" r=".6"/></svg></span>PFL Prep
     </a>
-  </header>
-  <div class="scrim" id="scrim" hidden></div>
-
-  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
-    <div class="sb-top">
-      <a href="#/" class="brand" aria-label="PFL Prep dashboard">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16.5l5-5 3.5 3.5L19 8.5"/><circle class="gold" cx="19" cy="8.5" r=".6"/></svg></span>
-        <span class="sb-label">PFL Prep</span>
-      </a>
-      <button class="sb-collapse" id="collapseBtn" aria-label="Collapse sidebar" title="Collapse sidebar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9 3.5v17M15.5 9.5 13 12l2.5 2.5"/></svg>
-      </button>
-    </div>
-
-    <a href="#/roleplays/random" class="sb-cta" title="Start a new practice role-play">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      <span class="sb-label">New role-play</span>
-    </a>
-
-    <nav class="sb-nav" id="siteNav" aria-label="Main">
-      <a href="#/" title="Dashboard">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.8"/></svg>
-        <span class="sb-label">Dashboard</span>
-      </a>
-      <a href="#/cram" title="Test tomorrow? Cram mode">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></svg>
-        <span class="sb-label">Cram</span>
-      </a>
-      <a href="#/roleplays" title="Role-plays">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
-        <span class="sb-label">Role-plays</span>
-      </a>
-      <a href="#/flashcards" title="Flashcards">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="13" height="13" rx="2"/><path d="M7.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 20.5 5v10a1.5 1.5 0 0 1-1.5 1.5h-2.5"/></svg>
-        <span class="sb-label">Flashcards</span>
-      </a>
-      <a href="#/guides" title="Learn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg>
-        <span class="sb-label">Learn</span>
-      </a>
-      <a href="#/quizzes" title="Quizzes">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17M11 6.5h9.5M11 12.5h9.5M11 18.5h9.5"/></svg>
-        <span class="sb-label">Quizzes</span>
-      </a>
-      <a href="#/info" title="Event info and glossary">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>
-        <span class="sb-label">Event</span>
-      </a>
-      <a href="#/settings" title="Settings">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-        <span class="sb-label">Settings</span>
-      </a>
+    <nav class="links" aria-label="Main">
+      <a href="#roleplays">Role-plays</a><a href="#exams">Exams</a><a href="#tutor">Tutor</a><a href="#events">Events</a><a href="#faq">FAQ</a>
     </nav>
+    <a class="btn small" href="app.html#/">Open app <span aria-hidden="true">↗</span></a>
+  </header>
 
-    <div class="sb-bottom">
-      <button class="sb-item" id="soundBtn" aria-label="Turn sound off" title="Sound effects on/off" aria-pressed="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-snd-on"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-snd-off"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
-        <span class="sb-label" id="soundLabel">Sound on</span>
-      </button>
-      <button class="sb-item" id="themeBtn" aria-label="Switch to light mode" title="Toggle light/dark mode">
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-moon"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></svg>
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
-        <span class="sb-label" id="themeLabel">Light mode</span>
-      </button>
-      <a href="#/progress" class="sb-profile" title="Your progress">
-        <span class="sb-avatar" id="sbAvatar" aria-hidden="true"><span id="sbInitial">S</span></span>
-        <span class="sb-label sb-profile-text">
-          <strong id="sbName">Student</strong>
-          <span id="sbProgress">0% ready</span>
-        </span>
-      </a>
-    </div>
-  </aside>
+  <main id="top">
+    <section class="hero">
+      <h1>Walk into your role-play<br><span>already prepared</span></h1>
+      <p class="lead">Practice judge scenarios, team case studies, flashcards and cluster exams for 27 DECA events. Built by a student, free for everyone.</p>
+      <div class="cta-row">
+        <a class="btn" href="#events">Choose your event <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="app.html#/">Jump into the app</a>
+      </div>
+      <p class="fine"><span>Completely free</span><span>No account needed</span><span>Works on your phone</span></p>
 
-  <div class="page">
-    <main id="main" tabindex="-1">
-      <noscript><p class="panel">This site needs JavaScript turned on.</p></noscript>
-    </main>
-    <footer class="site-footer">
-      <p><strong>Unofficial student-made study resource. Not affiliated with or endorsed by DECA Inc.</strong></p>
-      <p class="muted">Rates, limits and tax numbers change over time, so check current official figures. <a href="#/about">About this site</a></p>
-    </footer>
-  </div>
+      <div class="preview" aria-hidden="true">
+        <div class="pv-main">
+          <div class="pv-top"><span class="tag">Role-play · Insurance</span><span class="timer">09:42</span></div>
+          <div class="judge">
+            <div class="avatar">MC</div>
+            <div><b>Mrs. Chen, 58</b><small>Homeowner applying for a mortgage</small></div>
+          </div>
+          <p class="quote">“My lender says I need homeowners insurance before closing. Why do I need it, and how much coverage is enough?”</p>
+          <div class="goals"><span>✓ Explain dwelling coverage</span><span>✓ Compare deductibles</span><span>Explain liability</span><span>Recommend a policy</span></div>
+        </div>
+        <div class="pv-side">
+          <div class="mini"><small>Readiness</small><b>78%</b><i style="--w:78%"></i></div>
+          <div class="mini"><small>Quiz streak</small><b>12 🔥</b></div>
+          <div class="mini card"><small>Flashcard</small><b>Deductible</b><span>What you pay before insurance pays.</span></div>
+        </div>
+      </div>
+    </section>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div class="stripe" aria-hidden="true"><i class="c-bm"></i><i class="c-ent"></i><i class="c-fin"></i><i class="c-hosp"></i><i class="c-mkt"></i><i class="c-pfl"></i></div>
 
-  <!-- Data (edit these files to add content) -->
-  <script src="data/flashcards.js"></script>
-  <script src="data/scenarios.js"></script>
-  <script src="data/quizzes.js"></script>
-  <script src="data/quizzes-more.js"></script>
-  <script src="data/guides.js"></script>
-  <script src="data/glossary.js"></script>
-  <script src="data/housing.js"></script>
-  <script src="data/events/pbm.js"></script>
-  <script src="data/events/pbm-more.js"></script>
-  <script src="data/events/pfn.js"></script>
-  <script src="data/events/pfn-more.js"></script>
-  <script src="data/events/pht.js"></script>
-  <script src="data/events/pht-more.js"></script>
-  <script src="data/events/pmk.js"></script>
-  <script src="data/events/pmk-more.js"></script>
-  <script src="data/events/series-helper.js"></script>
-  <script src="data/events/series-fin.js"></script>
-  <script src="data/events/series-hosp.js"></script>
-  <script src="data/events/series-mkt.js"></script>
-  <script src="data/events/series-tdm.js"></script>
-  <script src="js/events.js"></script>
-  <!-- App -->
-  <script src="js/storage.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/sound.js"></script>
-  <script src="js/flashcards.js"></script>
-  <script src="js/roleplay.js"></script>
-  <script src="js/quiz.js"></script>
-  <script src="js/exam.js"></script>
-  <script src="js/guides.js"></script>
-  <script src="js/cram.js"></script>
-  <script src="js/tutor.js"></script>
-  <script src="js/app.js"></script>
+    <section class="stats" aria-label="Site at a glance">
+      <div><b>27</b><span>DECA events</span></div>
+      <div><b>900+</b><span>practice questions</span></div>
+      <div><b>100+</b><span>role-plays and case studies</span></div>
+      <div><b>$0</b><span>forever</span></div>
+    </section>
+
+    <section class="how">
+      <p class="kicker">How it works</p>
+      <h2>Practice it, hear the judge, fix the gaps</h2>
+      <ol class="steps">
+        <li><b>01</b><h3>Pick your event</h3><p>Principles, individual series, team decision making or personal finance.</p></li>
+        <li><b>02</b><h3>Run a timed role-play</h3><p>Read the situation, prep on the clock, then present out loud.</p></li>
+        <li><b>03</b><h3>Answer judge questions</h3><p>Follow-up questions like a real judge, with tips on what to say.</p></li>
+        <li><b>04</b><h3>Drill your weak spots</h3><p>Quizzes and flashcards bring back what you missed.</p></li>
+      </ol>
+    </section>
+
+    <section class="feature" id="roleplays">
+      <div class="copy">
+        <p class="kicker">Role-plays</p>
+        <h2>Real timer. Real judge questions.</h2>
+        <p>Every scenario gives you a character, a situation and the performance goals you're scored on. Team events give you and your partner 30 minutes to prep, just like the real case study.</p>
+        <ul class="ticks"><li>100+ original scenarios</li><li>Judges with real backstories</li><li>Prep and present timers</li></ul>
+      </div>
+      <div class="art">
+        <div class="art-card">
+          <div class="pv-top"><span class="tag">Team case study · FTDM</span><span class="timer">30:00</span></div>
+          <b class="art-title">The Overdraft Problem</b>
+          <p>Overdraft fees bring in $3 million a year, but complaints are rising. What do you two recommend?</p>
+          <div class="qrow"><span>Judge asks</span>“Who is hurt most by these fees?”</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature flip" id="exams">
+      <div class="copy">
+        <p class="kicker">Practice exams</p>
+        <h2>100-question cluster exams</h2>
+        <p>Take a full timed exam or a quick quiz by topic. Every answer explains why, and missed questions go into a review pile you can clear later.</p>
+        <ul class="ticks"><li>Full-length or topic quizzes</li><li>Explanations on every question</li><li>Mistake review</li></ul>
+      </div>
+      <div class="art">
+        <div class="art-card">
+          <div class="pv-top"><span class="tag">Question 37 of 100</span><span class="timer">48:10</span></div>
+          <b class="art-title">Planned purchases are $80,000 and $55,000 is on order. Open-to-buy is:</b>
+          <div class="opts"><span class="ok">$25,000 ✓</span><span>$135,000</span><span>$55,000</span><span>$80,000</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" id="tutor">
+      <div class="copy">
+        <p class="kicker">Study tools</p>
+        <h2>A tutor, guides and a cram mode</h2>
+        <p>Ask the tutor about any concept, read short study guides with formulas and examples, and use cram mode for a quick review the night before.</p>
+        <ul class="ticks"><li>Ask about any term</li><li>Guides with worked formulas</li><li>Night-before cheat sheets</li></ul>
+      </div>
+      <div class="art">
+        <div class="art-card chat">
+          <p class="me">What's PMI?</p>
+          <p class="bot">Private mortgage insurance. Lenders usually require it when your down payment is under 20%, because it protects the lender if you stop paying.</p>
+          <p class="me">How do I get rid of it?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="events" id="events">
+      <p class="kicker">Find your event</p>
+      <h2>Pick an event to start practicing</h2>
+      <label class="search"><span class="sr">Search events</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="evSearch" type="search" placeholder="Type a code or name, like PFN or hotel" autocomplete="off">
+      </label>
+      <div class="cats" role="group" aria-label="Filter by category" id="evCats"></div>
+      <div id="evList"></div>
+      <p class="empty" id="evEmpty" hidden>No events match that search.</p>
+    </section>
+
+    <section class="faq" id="faq">
+      <p class="kicker">FAQ</p>
+      <h2>Questions people ask</h2>
+      <details><summary>Is it really free?</summary><p>Yes. There's no subscription, no ads and nothing to buy.</p></details>
+      <details><summary>Is this an official DECA site?</summary><p>No. It's an unofficial study resource made by a student. It isn't affiliated with or endorsed by DECA Inc., and all practice content is original.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. Your progress saves in your browser on this device, so use the same device and browser to keep it.</p></details>
+      <details><summary>Are these the real competition role-plays?</summary><p>No. They're original practice scenarios written in a similar style, covering the same kinds of concepts.</p></details>
+      <details><summary>Can I switch events later?</summary><p>Yes. Use the arrow next to the logo in the app, or come back here. Each event keeps its own progress.</p></details>
+    </section>
+
+    <section class="final">
+      <h2>Ready for competition day?</h2>
+      <p>Pick your event and run your first role-play in under a minute.</p>
+      <a class="btn" href="#events">Choose your event <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><strong>Unofficial student-made study resource. Not affiliated with or endorsed by DECA Inc.</strong></p>
+    <p><a href="app.html#/about">About this site</a> · <a href="app.html#/">Open the app</a></p>
+  </footer>
+
+  <script src="js/landing.js"></script>
 </body>
 </html>
