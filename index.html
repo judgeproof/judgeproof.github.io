@@ -10,6 +10,7 @@
   <script>
     // Old links like /#/flashcards belong to the app, which now lives at app.html.
     if (/^#\//.test(location.hash) && location.hash.length > 2) location.replace('app.html' + location.hash);
+    document.documentElement.classList.add('intro');
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,9 +32,10 @@
   </header>
 
   <div class="frame">
-    <svg class="swoosh" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 470 C 220 180, 470 120, 620 300 S 960 560, 1260 140"/></svg>
+    <svg class="swoosh" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-60 470 C 220 180, 470 120, 620 300 S 960 560, 1260 140"/></svg>
 
     <section class="hero" id="top">
+      <div class="hero-text">
       <h1>
         <span class="ln">Ace your DECA</span>
         <span class="ln"><span class="badges" aria-hidden="true"><i class="b-fin">$</i><i class="b-mkt">%</i><i class="b-hosp">★</i></span>role-play</span>
@@ -44,6 +46,19 @@
       <div class="cta-row">
         <a class="btn" href="#events">Choose your event <span aria-hidden="true">→</span></a>
         <a class="btn ghost" href="app.html#/">Open the app</a>
+      </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="deck d3"><span class="code" style="--cl:var(--c-mkt)">MTDM</span><b>The New Energy Drink</b><small>Team case study</small></div>
+        <div class="deck d2"><span class="code" style="--cl:var(--c-hosp)">HLM</span><b>The Convention Rush</b><small>Role-play</small></div>
+        <div class="deck d1">
+          <div class="pv-top"><span class="code" style="--cl:var(--c-fin)">PFL</span><span class="timer">09:42</span></div>
+          <small class="who">Mrs. Chen, 58 · homeowner</small>
+          <b class="ask">“Why do I need homeowners insurance before closing?”</b>
+          <div class="bar"><i></i></div>
+          <div class="goals2"><span>✓ Dwelling coverage</span><span>✓ Deductibles</span><span>Liability</span></div>
+        </div>
       </div>
     </section>
   </div>
