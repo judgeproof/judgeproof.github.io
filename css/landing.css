@@ -372,3 +372,17 @@ html.lenis, html.lenis body { height: auto; }
 .frame .swoosh { stroke: rgba(255,255,255,.38); stroke-width: 3.5; }
 .intro .swoosh path { animation-duration: 2.8s; }
 @media (max-width: 900px) { .frame .swoosh { stroke: rgba(255,255,255,.22); } }
+
+/* Faster line draw; same whiteness on every screen */
+.intro .swoosh path { animation-duration: 1.3s; animation-delay: 0s; }
+@media (max-width: 900px) { .frame .swoosh { stroke: rgba(255,255,255,.38); } }
+
+/* Phone: its own gentle line low in the hero, full-width buttons */
+.swoosh-m { display: none; }
+@media (max-width: 700px) {
+  .frame .swoosh { display: none; }
+  .frame .swoosh-m { display: block; }
+  .hero .cta-row { flex-direction: column; align-items: stretch; }
+  .hero .cta-row .btn { justify-content: center; }
+  .hero { padding-bottom: 9rem; }
+}
