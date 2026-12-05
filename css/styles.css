@@ -1213,3 +1213,5 @@ main { max-width: 1480px; }
 .setting, .setting .row { min-width: 0; flex-wrap: wrap; }
 .pill-select { min-width: 0; max-width: 100%; }
 .pill-select select, .setting select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+/* Dashboard greeting sits further in from the left on computers */
+@media (min-width: 701px) { .dash-banner .db-in { padding-left: clamp(2rem, 6vw, 5.5rem); } }
