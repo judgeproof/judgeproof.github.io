@@ -119,6 +119,10 @@ window.Settings = (function () {
     var s = Store.get('settings', {}) || {};
     var out = {};
     Object.keys(DEFAULTS).forEach(function (k) { out[k] = (s[k] === undefined || s[k] === null) ? DEFAULTS[k] : s[k]; });
+    // Team events run 30 min prep / 15 min presentation unless the student changed the defaults.
+    var E = window.EVENT;
+    if (E && E.prepMin && out.prepMin === DEFAULTS.prepMin) out.prepMin = E.prepMin;
+    if (E && E.presentMin && out.presentMin === DEFAULTS.presentMin) out.presentMin = E.presentMin;
     return out;
   }
   function set(patch) {

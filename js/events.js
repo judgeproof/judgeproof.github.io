@@ -11,7 +11,10 @@ window.PFL_EVENTS = window.PFL_EVENTS || {};
     topics: window.PFL_TOPICS, flashcards: window.PFL_FLASHCARDS, scenarios: window.PFL_SCENARIOS,
     quizzes: window.PFL_QUIZZES, guides: window.PFL_GUIDES, glossary: window.PFL_GLOSSARY, openers: window.PFL_JUDGE_OPENERS, look: {}
   };
-  var ORDER = ['pfl', 'pbm', 'pfn', 'pht', 'pmk', 'act', 'bfs', 'hrm', 'ent', 'hlm', 'qsrm', 'rfsm', 'aam', 'asm', 'bsm', 'fms', 'mcs', 'rms', 'sem'];
+  var TAG = { pfl: 'Finance', pfn: 'Finance', pbm: 'Business Management', pht: 'Hospitality', pmk: 'Marketing' };
+  var SHORT = { 'Business Management & Administration': 'Business Management', 'Hospitality & Tourism': 'Hospitality' };
+  function tagOf(e) { return e.cluster ? (SHORT[e.cluster] || e.cluster) : TAG[e.id]; }
+  var ORDER = ['pfl', 'pbm', 'pfn', 'pht', 'pmk', 'act', 'bfs', 'hrm', 'ent', 'hlm', 'qsrm', 'rfsm', 'aam', 'asm', 'bsm', 'fms', 'mcs', 'rms', 'sem', 'bltdm', 'btdm', 'etdm', 'ftdm', 'htdm', 'mtdm', 'stdm', 'ttdm'];
   ['pbm', 'pfn', 'pht', 'pmk'].forEach(function (k) { if (E[k] && !E[k].group) E[k].group = 'Principles'; });
   E.pfl.group = 'Personal finance';
   var id = null;
@@ -64,7 +67,7 @@ window.PFL_EVENTS = window.PFL_EVENTS || {};
       '<div class="ev-menu" id="evMenu' + i + '" role="menu" hidden><p class="ev-title">Choose your event</p>' +
       ev.list.map(function (e, j) {
         var head = (j === 0 || ev.list[j - 1].group !== e.group) ? '<p class="ev-head">' + esc(e.group) + '</p>' : '';
-        return head + '<button type="button" role="menuitemradio" aria-checked="' + (e.id === ev.id) + '" data-ev="' + e.id + '"><span class="ev-code">' + esc(e.code) + '</span><span class="ev-name">' + esc(e.name) + '</span>' + (e.id === ev.id ? check : '') + '</button>';
+        return head + '<button type="button" role="menuitemradio" aria-checked="' + (e.id === ev.id) + '" data-ev="' + e.id + '"><span class="ev-code">' + esc(e.code) + '</span><span class="ev-name">' + esc(e.name) + (tagOf(e) ? '<small class="ev-tag">' + esc(tagOf(e)) + '</small>' : '') + '</span>' + (e.id === ev.id ? check : '') + '</button>';
       }).join('') + '</div>';
     brand.parentNode.insertBefore(wrap, brand.nextSibling);
     var btn = wrap.querySelector('.ev-btn'), menu = wrap.querySelector('.ev-menu');

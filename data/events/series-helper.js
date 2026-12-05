@@ -30,8 +30,8 @@ window.PFL_SERIES = function (o) {
   });
   Object.keys(B.openers || {}).forEach(function (k) { openers[k] = B.openers[k]; });
   PFL_EVENTS[o.id] = {
-    id: o.id, code: o.code, name: o.name, group: 'Individual series', area: o.topicName + ' + ' + B.area.toLowerCase(),
-    blurb: 'Practice ' + o.name + ' role-plays like the real event, then lock in the concepts.',
+    id: o.id, code: o.code, name: o.name, base: o.base, cluster: o.cluster, group: o.group || 'Individual series', team: !!o.team, prepMin: o.prepMin, presentMin: o.presentMin, area: o.topicName + ' + ' + B.area.toLowerCase(),
+    blurb: o.team ? 'Practice ' + o.name + ' case studies with your partner like the real event, then lock in the concepts.' : 'Practice ' + o.name + ' role-plays like the real event, then lock in the concepts.',
     exam: 'a ' + o.cluster + ' cluster exam',
     look: look, topics: topics, guides: guides, quizzes: quizzes, openers: openers,
     flashcards: o.flashcards.map(function (f, i) { return { id: o.id + i, topic: t, term: f[0], def: f[1] }; }).concat(B.flashcards),

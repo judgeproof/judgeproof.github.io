@@ -181,8 +181,8 @@ window.App = (function () {
       body.innerHTML =
         '<section class="panel"><h2>How a ' + EVENT.code + ' role-play works</h2>' +
           '<div class="grid-3">' +
-            step(1, 'Read & prep', 'About 10 minutes', 'You get a scenario, a role and a list of goals (performance indicators). Plan and take notes.') +
-            step(2, 'Present', 'Up to 10 minutes', 'Meet the judge, who plays a character like a client, parent or boss. Explain, advise and use numbers.') +
+            step(1, 'Read & prep', 'About ' + (EVENT.prepMin || 10) + ' minutes', (EVENT.team ? 'You and your partner get a case study' : 'You get a scenario') + ', a role and a list of goals (performance indicators). Plan and take notes.') +
+            step(2, 'Present', 'Up to ' + (EVENT.presentMin || 10) + ' minutes', 'Meet the judge, who plays a character like a client, parent or boss. Explain, advise and use numbers.') +
             step(3, 'Judge Q&A', 'Near the end', 'The judge asks follow-up questions to check your understanding. Take a breath, then answer with a reason.') +
           '</div><p class="muted small" style="margin:1rem 0 0">Formats can vary by event and year. Always check your official event guidelines.</p></section>' +
         '<div class="grid-2">' +
