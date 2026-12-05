@@ -1127,11 +1127,12 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 .ev-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .ev-btn:hover, .ev-btn[aria-expanded="true"] { color: var(--text); background: var(--surface); border-color: var(--border); }
 .ev-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-.ev-menu { position: absolute; top: calc(100% + 6px); left: -40px; z-index: 80; width: 290px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.22); padding: .45rem; }
-.ev-head { margin: .3rem .55rem .45rem; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ev-menu { position: absolute; top: calc(100% + 6px); left: -40px; z-index: 80; width: 320px; max-height: min(72vh, 560px); overflow-y: auto; background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.22); padding: .45rem; }
+.ev-title { margin: .3rem .55rem .2rem; font-weight: 800; font-size: .95rem; }
+.ev-head { margin: .7rem .55rem .3rem; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ev-menu button { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; background: none; border: none; color: var(--text); font: inherit; cursor: pointer; padding: .6rem .55rem; border-radius: 10px; }
 .ev-menu button:hover, .ev-menu button:focus-visible { background: var(--surface); outline: none; }
 .ev-menu button[aria-checked="true"] { background: var(--btn-light-bg); }
-.ev-code { font-family: var(--font-display); font-weight: 800; font-size: .82rem; min-width: 2.7rem; text-align: center; padding: .25rem .35rem; border-radius: 7px; background: var(--surface); color: var(--primary-strong); }
+.ev-code { font-family: var(--font-display); font-weight: 800; font-size: .78rem; min-width: 3.2rem; text-align: center; padding: .25rem .35rem; border-radius: 7px; background: var(--surface); color: var(--primary-strong); }
 .ev-name { flex: 1; font-size: .92rem; font-weight: 600; line-height: 1.25; }
 .ev-menu button svg { width: 18px; height: 18px; fill: none; stroke: var(--primary-strong); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }

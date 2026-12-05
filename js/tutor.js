@@ -329,7 +329,6 @@ window.Tutor = (function () {
     setTimeout(function () {
       typing.remove();
       bubble('bot', reply.html);
-      Sfx.play('tap');
     }, 260 + Math.min(500, reply.html.length / 3));
   }
 

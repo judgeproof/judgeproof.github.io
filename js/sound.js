@@ -100,13 +100,5 @@ window.Sfx = (function () {
     try { SOUNDS[name](); } catch (e) {}
   }
 
-  // Quiet tap for in-page buttons only. Links that open a page stay silent.
-  var OWN = '.q-option, #fcGot, #fcLearn, #fcPrev, #fcNext, #fcCard, #rpMic, #rpStart, #rpSave, #jpDone, #drStart, #sSoundBtn, #soundBtn, [data-plan], [data-cram], input, select, textarea, label, a';
-  document.addEventListener('click', function (e) {
-    var el = e.target.closest && e.target.closest('button');
-    if (!el || el.closest(OWN) || el.matches(OWN)) return;
-    play('tap');
-  }, true);
-
   return { play: play, names: Object.keys(SOUNDS) };
 })();
