@@ -56,11 +56,14 @@ window.App = (function () {
     var qTopic = keys.filter(function (k) { return !sc[k]; })[0] ||
       keys.slice().sort(function (a, b) { return sc[a].best - sc[b].best; })[0];
     var left = PFL_FLASHCARDS.length - st.mastered;
+    var mCount = Quiz.mistakes.count();
     var tk = todayKey();
     var done = Store.get('plan.' + tk, {}) || {};
     var plan = [
       { id: 'fc', href: '#/flashcards', title: left ? 'Review flashcards' : 'Flashcard refresher', sub: (left ? left + ' still learning' : 'All mastered') + ' · about 8 min' },
-      { id: 'qz', href: '#/quizzes/' + qTopic, title: 'Quiz: ' + PFL_TOPICS[qTopic], sub: PFL_QUIZZES[qTopic].length + ' questions · about 7 min' },
+      mCount >= 3
+        ? { id: 'qz', href: '#/quizzes/mistakes', title: 'Mistake review', sub: Math.min(mCount, 15) + ' questions you missed · about 6 min' }
+        : { id: 'qz', href: '#/quizzes/' + qTopic, title: 'Quiz: ' + PFL_TOPICS[qTopic], sub: PFL_QUIZZES[qTopic].length + ' questions · about 7 min' },
       { id: 'rp', href: '#/roleplays/' + next.id, title: 'Role-play: ' + next.title, sub: 'About 20 min · timed like the event' }
     ];
     var firstOpen = plan.filter(function (p) { return !done[p.id]; })[0];
@@ -134,7 +137,9 @@ window.App = (function () {
         '<section class="bt bt-wide" aria-labelledby="scoreH"><div class="bt-head"><h2 id="scoreH" style="font-size:1.1rem">Role-play scores</h2><span class="muted small">Goals covered, last 8</span></div>' +
           '<div class="bars" role="img" aria-label="' + (recent.length ? 'Goals covered in your last ' + recent.length + ' role-plays' : 'No role-plays yet') + '">' + bars + '</div>' +
           '<span class="bt-foot">' + (avg ? 'Average ' + avg + ' / 4 · best: ' + esc(best.title) : 'Finish a role-play to see your scores here') + '</span></section>' +
-        '<a class="bt" href="#/quizzes/mixed"><span class="bt-icon">' + icon('shuffle') + '</span><span class="bt-tile-title">Mixed quiz</span><span class="small muted">15 random questions</span></a>' +
+        (mCount
+          ? '<a class="bt" href="#/quizzes/mistakes"><span class="bt-icon">' + icon('reset') + '</span><span class="bt-tile-title">Mistake review</span><span class="small muted">' + mCount + ' question' + (mCount === 1 ? '' : 's') + ' to fix</span></a>'
+          : '<a class="bt" href="#/quizzes/mixed"><span class="bt-icon">' + icon('shuffle') + '</span><span class="bt-tile-title">Mixed quiz</span><span class="small muted">15 random questions</span></a>') +
         '<a class="bt" href="#/guides/all/cheat"><span class="bt-icon gold">' + icon('print') + '</span><span class="bt-tile-title">Cheat sheet</span><span class="small muted">One printable page</span></a>' +
       '</div>' +
       '<section class="dash-section" aria-labelledby="topicsH"><div class="bt-head"><h2 id="topicsH">Topics</h2><a class="more-link" href="#/guides">Study guides <span class="mc">' + icon('arrow') + '</span></a></div>' +

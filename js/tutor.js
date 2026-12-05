@@ -243,7 +243,7 @@ window.Tutor = (function () {
   function quizMe(topic) {
     var k = topic || last.topic || U.shuffle(Object.keys(PFL_QUIZZES))[0];
     var q = U.shuffle(PFL_QUIZZES[k].slice())[0];
-    last.quiz = { q: q, topic: k };
+    last.quiz = { q: q, topic: k, qi: PFL_QUIZZES[k].indexOf(q) };
     last.topic = k;
     return '<p><strong>' + esc(PFL_TOPICS[k]) + ' question:</strong> ' + esc(q.q) + '</p><div class="tt-opts">' +
       q.o.map(function (o, i) { return '<button class="tt-opt" data-opt="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>'; }).join('') + '</div>';
@@ -402,6 +402,7 @@ window.Tutor = (function () {
         U.$all('.tt-opt', o.parentNode).forEach(function (b, i) { b.disabled = true; if (i === q.a) b.classList.add('right'); });
         if (!ok) o.classList.add('wrong');
         Sfx.play(ok ? 'correct' : 'wrong');
+        if (window.Quiz && Quiz.mistakes) Quiz.mistakes.record({ topic: last.quiz.topic, qi: last.quiz.qi }, ok);
         var t = PFL_TOPICS[last.quiz.topic].toLowerCase();
         for (var hi = history.length - 1; hi >= 0; hi--) { if (history[hi][1].indexOf('tt-opts') !== -1) { history[hi][1] = o.parentNode.parentNode.innerHTML; break; } }
         bubble('bot', '<p><strong>' + (ok ? 'Correct!' : 'Not quite.') + '</strong> ' + esc(q.x) + '</p>' + chips(['Another ' + t + ' question', 'Quiz me on something else']));

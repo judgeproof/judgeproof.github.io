@@ -9,7 +9,36 @@ window.Quiz = (function () {
     var p = Store.get('quizPrefs', null) || {};
     return { sel: Array.isArray(p.sel) ? p.sel.filter(function (k) { return PFL_QUIZZES[k]; }) : [], size: p.size || 'all', q: p.q || '' };
   }
-  function tagged(k) { return PFL_QUIZZES[k].map(function (q) { var c = Object.assign({}, q); c.topic = k; return c; }); }
+  function tagged(k) { return PFL_QUIZZES[k].map(function (q, i) { var c = Object.assign({}, q); c.topic = k; c.qi = i; return c; }); }
+
+  /* ---------- Mistake review ----------
+     Every missed question is saved. Answer it right twice in a row (in any quiz) to clear it. */
+  var CLEAR_AFTER = 2;
+  function mistakes() { return Store.get('quizMistakes', {}) || {}; }
+  function mKey(q) { return q.topic + ':' + q.qi; }
+  function record(q, ok) {
+    if (!q || q.qi === undefined || !q.topic) return null;
+    var m = mistakes(), k = mKey(q), e = m[k], out = { was: !!e, cleared: false, left: 0 };
+    if (!ok) { m[k] = { misses: (e ? e.misses : 0) + 1, streak: 0, last: Date.now() }; out.left = CLEAR_AFTER; }
+    else if (e) {
+      e.streak++;
+      if (e.streak >= CLEAR_AFTER) { delete m[k]; out.cleared = true; }
+      else { out.left = CLEAR_AFTER - e.streak; }
+    } else return null;
+    Store.set('quizMistakes', m);
+    return out;
+  }
+  function mistakeList() {
+    var m = mistakes();
+    return Object.keys(m).map(function (k) {
+      var p = k.split(':'), list = PFL_QUIZZES[p[0]], q = list && list[+p[1]];
+      if (!q) return null;
+      var c = Object.assign({}, q); c.topic = p[0]; c.qi = +p[1]; c.misses = m[k].misses; c.last = m[k].last;
+      return c;
+    }).filter(Boolean).sort(function (a, b) { return b.misses - a.misses || b.last - a.last; });
+  }
+  function mistakeCount() { return mistakeList().length; }
+  function mistakePool() { return mistakeList().slice(0, 15); }
 
   /* =========================== Bank =========================== */
   function renderList(main) {
@@ -20,6 +49,7 @@ window.Quiz = (function () {
       '<div class="crumb">Practice</div>' +
       '<div class="page-head"><div class="ph-text"><h1>Quizzes</h1><p>' + total + ' questions across ' + Object.keys(PFL_QUIZZES).length + ' topics</p></div>' +
         '<div class="ph-actions"><a class="btn" href="#/progress">' + icon('chart', 'ico-sm') + ' Your progress</a></div></div>' +
+      mistakeBanner() +
       '<div class="section-head" style="margin-top:0"><div><h2>Questions</h2><p>All topics · instant feedback with an explanation for every answer</p></div><span class="spacer"></span>' +
         '<a class="btn" href="#/quizzes/mixed">' + icon('shuffle', 'ico-sm') + ' Random practice</a></div>' +
       '<div class="filter-bar">' +
@@ -75,6 +105,12 @@ window.Quiz = (function () {
     }
   }
 
+  function mistakeBanner() {
+    var n = mistakeCount();
+    if (!n) return '<p class="muted small" style="margin:-.4rem 0 1.2rem">Questions you miss are saved to <strong>Mistake review</strong>. Get each one right twice to clear it.</p>';
+    return '<a class="cram-banner" href="#/quizzes/mistakes" style="margin-bottom:1.4rem"><span class="cb-icon">' + icon('reset') + '</span><span class="spacer"><strong>Mistake review: ' + n + ' question' + (n === 1 ? '' : 's') + ' to fix.</strong> Re-try the ones you missed. Get each right twice to clear it.</span>' + icon('arrow') + '</a>';
+  }
+
   function visibleTopics(p) {
     var q = p.q.trim().toLowerCase();
     return Object.keys(PFL_QUIZZES).filter(function (k) {
@@ -104,10 +140,10 @@ window.Quiz = (function () {
   }
 
   function start(main, key, list, title, isRetry) {
-    run = { key: key, title: title, qs: buildQuestions(list), i: 0, correct: 0, missed: [], answered: false, isRetry: !!isRetry, finished: false, pool: list };
+    run = { key: key, title: title, qs: buildQuestions(list), i: 0, correct: 0, missed: [], answered: false, isRetry: !!isRetry, finished: false, pool: list, cleared: 0 };
     main.innerHTML =
       '<div class="crumb"><a href="#/quizzes">Quizzes</a> / ' + esc(title) + '</div>' +
-      '<div class="page-head"><div class="ph-text"><h1>' + esc(title) + (isRetry ? ' · Retry' : '') + '</h1><p id="qzSub"></p></div>' +
+      '<div class="page-head"><div class="ph-text"><h1>' + esc(title) + (isRetry && key !== 'mistakes' ? ' · Retry' : '') + '</h1><p id="qzSub"></p></div>' +
         '<div class="ph-actions"><a class="btn" href="#/quizzes">' + icon('back', 'ico-sm') + ' Exit</a></div></div>' +
       '<section class="panel" id="qzCard"></section>';
     drawQuestion();
@@ -121,6 +157,7 @@ window.Quiz = (function () {
       '<div class="q-head"><span class="chip" style="background:color-mix(in srgb,' + Art.color(q.topic) + ' 18%,transparent);color:' + Art.color(q.topic) + '">' + esc(U.topicName(q.topic)) + '</span>' +
         '<div class="progress green" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>' +
         '<span class="muted small" style="font-weight:700">' + (run.i + 1) + '/' + run.qs.length + '</span></div>' +
+      (run.key === 'mistakes' && q.src.misses ? '<p class="mr-note no" style="margin:.2rem 0 0">Missed ' + q.src.misses + ' time' + (q.src.misses === 1 ? '' : 's') + '</p>' : '') +
       '<h2 id="qzQ" tabindex="-1" style="font-size:1.35rem;margin-top:.4rem">' + esc(q.src.q) + '</h2>' +
       '<div class="q-options" role="group" aria-labelledby="qzQ">' + q.options.map(function (o, i) {
         return '<button class="q-option" data-i="' + i + '"><span class="letter" aria-hidden="true">' + LETTERS[i] + '</span><span>' + esc(o) + '</span></button>';
@@ -139,6 +176,10 @@ window.Quiz = (function () {
     var q = run.qs[run.i], ok = i === q.answer;
     if (ok) run.correct++; else run.missed.push(q.src);
     run.streak = ok ? (run.streak || 0) + 1 : 0;
+    var rec = record(q.src, ok), note = '';
+    if (rec && rec.cleared) { run.cleared++; note = '<span class="mr-note ok">' + icon('check', 'ico-sm') + ' Cleared from Mistake review</span>'; }
+    else if (rec && ok) note = '<span class="mr-note">' + rec.left + ' more right answer to clear it from Mistake review</span>';
+    else if (rec && !ok) note = '<span class="mr-note no">' + (rec.was ? 'Still in Mistake review' : 'Saved to Mistake review') + '</span>';
     U.$all('.q-option').forEach(function (b, j) {
       b.disabled = true;
       if (j === q.answer) { b.classList.add('correct'); b.setAttribute('aria-label', 'Correct answer: ' + q.options[j]); }
@@ -148,7 +189,7 @@ window.Quiz = (function () {
     if (ok && run.streak >= 3) Sfx.play('streak');
     celebrate(ok, U.$all('.q-option')[i]);
     U.$('#qzFeedback').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + '"><strong>' +
-      (ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + LETTERS[q.answer] + ': ' + esc(q.options[q.answer])) + '</strong>' + esc(q.src.x) + '</div>';
+      (ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + LETTERS[q.answer] + ': ' + esc(q.options[q.answer])) + '</strong>' + esc(q.src.x) + note + '</div>';
     var nb = U.$('#qzNext');
     nb.innerHTML = (run.i === run.qs.length - 1 ? 'See results ' : 'Next ') + icon('arrow', 'ico-sm');
     nb.classList.remove('hidden');
@@ -216,7 +257,8 @@ window.Quiz = (function () {
       if (window.App) App.updateProgress();
     }
     run.finished = true;
-    var msg = pct >= 90 ? 'Outstanding. You know this cold.' : pct >= 70 ? 'Solid work. Review the misses and you\'re there.' : 'Good start. Read the study guide, then try again.';
+    var isM = run.key === 'mistakes', leftM = mistakeCount();
+    var msg = isM ? (run.cleared ? 'You cleared ' + run.cleared + ' question' + (run.cleared === 1 ? '' : 's') + '. ' : '') + (leftM ? leftM + ' still to fix. Get each right twice to clear it.' : 'Mistake review is empty. Nice work!') : pct >= 90 ? 'Outstanding. You know this cold.' : pct >= 70 ? 'Solid work. Review the misses and you\'re there.' : 'Good start. Read the study guide, then try again.';
     var key = run.key, missed = run.missed, title = run.title, pool = run.pool;
     var topicsMissed = {};
     missed.forEach(function (q) { topicsMissed[q.topic] = (topicsMissed[q.topic] || 0) + 1; });
@@ -224,18 +266,22 @@ window.Quiz = (function () {
     U.$('#qzCard').innerHTML =
       '<div class="row" style="gap:1.8rem;align-items:center"><div class="result-ring" style="--p:' + pct + '"><div><span><strong>' + pct + '%</strong><span class="muted small">' + run.correct + ' of ' + total + '</span></span></div></div>' +
         '<div class="spacer"><h2 tabindex="-1" id="qzDone" style="margin:0 0 .3rem">Results</h2><p style="margin:0">' + msg + '</p>' +
-        (run.isRetry ? '<p class="muted small" style="margin:.3rem 0 0">Retry rounds don\'t change your best score.</p>' : (saveKey === 'custom' ? '<p class="muted small" style="margin:.3rem 0 0">Custom mixes are saved as your "custom" score. Take a single full topic to update its best score.</p>' : '')) +
+        (isM ? '' : run.isRetry ? '<p class="muted small" style="margin:.3rem 0 0">Retry rounds don\'t change your best score.</p>' : (saveKey === 'custom' ? '<p class="muted small" style="margin:.3rem 0 0">Custom mixes are saved as your "custom" score. Take a single full topic to update its best score.</p>' : '')) +
         '<div class="row" style="margin-top:1rem">' +
-          (missed.length ? '<button class="btn btn-gold" id="qzRetry">' + icon('reset', 'ico-sm') + ' Retry ' + missed.length + ' missed</button>' : '') +
-          '<button class="btn" id="qzAgain">Retake</button><a class="btn" href="#/quizzes">All quizzes</a></div></div></div>' +
+          (isM ? (leftM ? '<button class="btn btn-gold" id="qzAgain">' + icon('reset', 'ico-sm') + ' Review ' + Math.min(leftM, 15) + ' again</button>' : '')
+               : (missed.length ? '<button class="btn btn-gold" id="qzRetry">' + icon('reset', 'ico-sm') + ' Retry ' + missed.length + ' missed</button>' : '') +
+                 '<button class="btn" id="qzAgain">Retake</button>') + '<a class="btn" href="#/quizzes">All quizzes</a></div></div></div>' +
       (missed.length ? '<hr class="divider"><h3>Review what you missed</h3>' +
         '<div class="row" style="gap:.4rem;margin-bottom:.8rem">' + Object.keys(topicsMissed).map(function (k) { return '<a class="chip" href="#/guides/' + k + '">' + esc(U.topicName(k)) + ' · ' + topicsMissed[k] + ' missed → guide</a>'; }).join('') + '</div>' +
         missed.map(function (q) { return '<details class="qa"><summary>' + esc(q.q) + '</summary><p><strong>Answer:</strong> ' + esc(q.o[q.a]) + '. ' + esc(q.x) + '</p></details>'; }).join('')
         : '<hr class="divider"><p class="center" style="font-size:1.1rem">🎉 Perfect score, nothing missed!</p>');
     U.$('#qzDone').focus();
     var main = document.getElementById('main');
-    if (missed.length) U.$('#qzRetry').addEventListener('click', function () { start(main, key, missed, title, true); });
-    U.$('#qzAgain').addEventListener('click', function () { start(main, key, key === 'mixed' ? mixedPool() : pool, title, false); });
+    if (U.$('#qzRetry')) U.$('#qzRetry').addEventListener('click', function () { start(main, key, missed, title, true); });
+    if (U.$('#qzAgain')) U.$('#qzAgain').addEventListener('click', function () {
+      if (key === 'mistakes') start(main, 'mistakes', mistakePool(), 'Mistake review', true);
+      else start(main, key, key === 'mixed' ? mixedPool() : pool, title, false);
+    });
   }
 
   function mixedPool() {
@@ -259,6 +305,16 @@ window.Quiz = (function () {
     var key = params[0];
     if (!key) { renderList(main); return; }
     if (key === 'mixed') start(main, 'mixed', mixedPool(), 'Random practice');
+    else if (key === 'mistakes') {
+      var mp = mistakePool();
+      if (!mp.length) {
+        main.innerHTML = '<div class="crumb"><a href="#/quizzes">Quizzes</a> / Mistake review</div>' +
+          '<section class="panel empty"><h1>No mistakes to review</h1><p>Questions you miss in any quiz are saved here. Get each one right twice to clear it.</p>' +
+          '<div class="row" style="justify-content:center;margin-top:1rem"><a class="btn btn-primary" href="#/quizzes/mixed">' + icon('shuffle', 'ico-sm') + ' Take a mixed quiz</a><a class="btn" href="#/quizzes">All quizzes</a></div></section>';
+        return;
+      }
+      start(main, 'mistakes', mp, 'Mistake review', true);
+    }
     else if (key === 'custom') {
       var p = prefs();
       if (!p.sel.length) { location.replace('#/quizzes'); return; }
@@ -273,5 +329,5 @@ window.Quiz = (function () {
     return function () { document.removeEventListener('keydown', onKey); run = null; };
   }
 
-  return { render: render, _run: function () { return run; } };
+  return { render: render, _run: function () { return run; }, mistakes: { count: mistakeCount, list: mistakeList, record: record } };
 })();

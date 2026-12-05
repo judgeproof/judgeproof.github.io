@@ -1065,3 +1065,11 @@ a.bt:hover { transform: translateY(-2px); border-color: var(--primary-border); }
 }
 @media (prefers-reduced-motion: reduce) { .tutor-panel, .tt-msg, .tt-typing i { animation: none; } }
 @media print { .tutor-fab, .tutor-panel { display: none !important; } }
+
+/* Mistake review note under quiz feedback */
+.mr-note { display: flex; align-items: center; gap: .35rem; margin-top: .55rem; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.mr-note.ok { color: #00873F; }
+.mr-note.no { color: #C41E36; }
+[data-theme="dark"] .mr-note.ok { color: #6FD39A; }
+[data-theme="dark"] .mr-note.no { color: #F08A98; }
+.mr-note .ico-sm { width: 14px; height: 14px; }
