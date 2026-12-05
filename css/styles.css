@@ -1243,3 +1243,7 @@ main.pt-out { transition: opacity .28s ease, transform .28s ease; transform: tra
 
 /* Event code next to the GlassReady brand */
 .brand .brand-ev{font-size:.62em;font-weight:700;letter-spacing:.04em;padding:.15em .5em;margin-left:.35em;border-radius:999px;background:var(--surface-2,rgba(21,101,216,.1));color:var(--text-2);vertical-align:middle}
+
+/* GlassReady glass trophy mark: the SVG paints its own tile */
+.brand-mark, [data-theme="light"] .brand-mark { background: none !important; padding: 0; box-shadow: 0 6px 14px rgba(21,101,216,.28); }
+.brand-mark svg { width: 100% !important; height: 100% !important; border-radius: inherit; stroke: none; }
