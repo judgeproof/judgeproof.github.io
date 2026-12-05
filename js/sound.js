@@ -100,10 +100,10 @@ window.Sfx = (function () {
     try { SOUNDS[name](); } catch (e) {}
   }
 
-  // Quiet tap for general buttons and nav links, unless the element plays its own sound.
-  var OWN = '.q-option, #fcGot, #fcLearn, #fcPrev, #fcNext, #fcCard, #rpMic, #rpStart, #rpSave, #jpDone, #drStart, #sSoundBtn, #soundBtn, [data-plan], [data-cram], input, select, textarea, label';
+  // Quiet tap for in-page buttons only. Links that open a page stay silent.
+  var OWN = '.q-option, #fcGot, #fcLearn, #fcPrev, #fcNext, #fcCard, #rpMic, #rpStart, #rpSave, #jpDone, #drStart, #sSoundBtn, #soundBtn, [data-plan], [data-cram], input, select, textarea, label, a';
   document.addEventListener('click', function (e) {
-    var el = e.target.closest && e.target.closest('button, a.btn, #siteNav a, .sb-cta, .seg a, .tile, a.bt, .more-link, .pill-back');
+    var el = e.target.closest && e.target.closest('button');
     if (!el || el.closest(OWN) || el.matches(OWN)) return;
     play('tap');
   }, true);
