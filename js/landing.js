@@ -132,11 +132,20 @@
   var lenis = window.lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
   function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
   requestAnimationFrame(raf);
+  // Menu and button links don't glide past the sections in between (their reveal
+  // animations should only play when you scroll yourself). The page fades out,
+  // jumps straight to the section, then fades back in.
+  var root = document.documentElement, busy = false;
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a) return;
     var id = a.getAttribute('href'); if (id.length < 2) return;
     var el = document.querySelector(id); if (!el) return;
     e.preventDefault();
-    lenis.scrollTo(el, { offset: -80, duration: 1.4 });
+    if (busy) return; busy = true;
+    root.classList.add('jumping');
+    setTimeout(function () {
+      lenis.scrollTo(el, { offset: -80, immediate: true, force: true });
+      setTimeout(function () { root.classList.remove('jumping'); busy = false; }, 40);
+    }, 220);
   });
 })();

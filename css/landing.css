@@ -411,3 +411,6 @@ html.lenis, html.lenis body { height: auto; }
   filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 8px 18px rgba(4,20,60,.35)); }
 /* Let the glass fill reach the tails of g, p and y without moving anything */
 .hero h1 .ln:nth-child(1), .hero h1 .ln:nth-child(3) { padding-bottom: .2em; margin-bottom: -.2em; }
+/* Menu-link jumps: quick fade out, jump, fade in (nav stays visible) */
+main, .frame, .foot { transition: opacity .22s ease; }
+.jumping main, .jumping .frame, .jumping .foot { opacity: 0; }
