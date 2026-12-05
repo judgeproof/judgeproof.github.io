@@ -97,3 +97,31 @@
   }
   window.addEventListener('resize', function () { moveTo(current); });
 })();
+
+/* Header turns solid after scrolling, things fade up into view, numbers count up once. */
+(function () {
+  var nav = document.getElementById('siteNav');
+  function onScroll() { if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = document.querySelectorAll('.band h2, .lede, .tile, .split .steps li, .feature .copy, .feature .art, .faq details, .final, .search, .cats');
+  if (reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  els.forEach(function (el, i) { el.classList.add('reveal'); el.style.transitionDelay = (el.matches('.tile, .steps li') ? (i % 4) * 80 : 0) + 'ms'; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in'); io.unobserve(en.target);
+      var n = en.target.querySelector && en.target.querySelector('.num[data-to]');
+      if (n) count(n);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function (el) { io.observe(el); });
+
+  function count(n) {
+    var to = +n.getAttribute('data-to'), plus = n.hasAttribute('data-plus') ? '+' : '', t0 = null;
+    function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / 1100); n.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + (k === 1 ? plus : ''); if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+})();

@@ -19,18 +19,19 @@
 <body>
   <a class="skip" href="#top">Skip to content</a>
 
+  <header class="nav" id="siteNav">
+    <a class="brand" href="#top" aria-label="PFL Prep home">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16.5l5-5 3.5 3.5L19 8.5"/><circle cx="19" cy="8.5" r=".6"/></svg></span>PFL Prep
+    </a>
+    <nav class="links" aria-label="Main" id="navPills">
+      <span class="glider" aria-hidden="true"></span>
+      <a href="#roleplays">Role-plays</a><a href="#exams">Exams</a><a href="#tutor">Tutor</a><a href="#events">Events</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-end"><a class="login" href="app.html#/">Open app</a><a class="btn small" href="#events">Start free</a></div>
+  </header>
+
   <div class="frame">
     <svg class="swoosh" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 470 C 220 180, 470 120, 620 300 S 960 560, 1260 140"/></svg>
-    <header class="nav">
-      <a class="brand" href="#top" aria-label="PFL Prep home">
-        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16.5l5-5 3.5 3.5L19 8.5"/><circle cx="19" cy="8.5" r=".6"/></svg></span>PFL Prep
-      </a>
-      <nav class="links" aria-label="Main" id="navPills">
-        <span class="glider" aria-hidden="true"></span>
-        <a href="#roleplays">Role-plays</a><a href="#exams">Exams</a><a href="#tutor">Tutor</a><a href="#events">Events</a><a href="#faq">FAQ</a>
-      </nav>
-      <div class="nav-end"><a class="login" href="app.html#/">Open app</a><a class="btn small" href="#events">Start free</a></div>
-    </header>
 
     <section class="hero" id="top">
       <h1>
@@ -49,26 +50,32 @@
 
   <main>
 
-    <div class="stripe" aria-hidden="true"><i class="c-bm"></i><i class="c-ent"></i><i class="c-fin"></i><i class="c-hosp"></i><i class="c-mkt"></i><i class="c-pfl"></i></div>
+    <div class="band band--sky curve-top">
+      <section class="split">
+        <div class="sticky-col">
+          <p class="kicker">Why it works</p>
+          <h2>Practice like it's competition day</h2>
+          <p class="lede">Most people read notes and hope. Here you run the whole role-play: the clock, the judge and the follow-up questions, until it feels normal.</p>
+          <a class="btn" href="#events">Choose your event <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="split-body">
+          <div class="tiles">
+            <div class="tile tile--blue"><b class="num" data-to="27">27</b><span>DECA events</span></div>
+            <div class="tile"><b class="num" data-to="900" data-plus>900+</b><span>practice questions</span></div>
+            <div class="tile"><b class="num" data-to="100" data-plus>100+</b><span>role-plays and case studies</span></div>
+            <div class="tile tile--gold"><b>$0</b><span>no catch, no ads</span></div>
+          </div>
+          <ol class="steps">
+            <li><h3>Pick your event</h3><p>Principles, individual series, team decision making or personal finance.</p></li>
+            <li><h3>Run a timed role-play</h3><p>Read the situation, prep on the clock, then present out loud.</p></li>
+            <li><h3>Answer judge questions</h3><p>Follow-up questions like a real judge, with tips on what to say.</p></li>
+            <li><h3>Drill your weak spots</h3><p>Quizzes and flashcards bring back what you missed.</p></li>
+          </ol>
+        </div>
+      </section>
+    </div>
 
-    <section class="stats" aria-label="Site at a glance">
-      <div><b>27</b><span>DECA events</span></div>
-      <div><b>900+</b><span>practice questions</span></div>
-      <div><b>100+</b><span>role-plays and case studies</span></div>
-      <div><b>$0</b><span>forever</span></div>
-    </section>
-
-    <section class="how">
-      <p class="kicker">How it works</p>
-      <h2>Practice it, hear the judge, fix the gaps</h2>
-      <ol class="steps">
-        <li><b>01</b><h3>Pick your event</h3><p>Principles, individual series, team decision making or personal finance.</p></li>
-        <li><b>02</b><h3>Run a timed role-play</h3><p>Read the situation, prep on the clock, then present out loud.</p></li>
-        <li><b>03</b><h3>Answer judge questions</h3><p>Follow-up questions like a real judge, with tips on what to say.</p></li>
-        <li><b>04</b><h3>Drill your weak spots</h3><p>Quizzes and flashcards bring back what you missed.</p></li>
-      </ol>
-    </section>
-
+    <div class="band curve-top">
     <section class="feature" id="roleplays">
       <div class="copy">
         <p class="kicker">Role-plays</p>
@@ -118,6 +125,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="band band--soft curve-top">
     <section class="events" id="events">
       <p class="kicker">Find your event</p>
       <h2>Pick an event to start practicing</h2>
@@ -130,6 +140,9 @@
       <p class="empty" id="evEmpty" hidden>No events match that search.</p>
     </section>
 
+    </div>
+
+    <div class="band curve-top">
     <section class="faq" id="faq">
       <p class="kicker">FAQ</p>
       <h2>Questions people ask</h2>
@@ -139,6 +152,8 @@
       <details><summary>Are these the real competition role-plays?</summary><p>No. They're original practice scenarios written in a similar style, covering the same kinds of concepts.</p></details>
       <details><summary>Can I switch events later?</summary><p>Yes. Use the arrow next to the logo in the app, or come back here. Each event keeps its own progress.</p></details>
     </section>
+
+    </div>
 
     <section class="final">
       <h2>Ready for competition day?</h2>
