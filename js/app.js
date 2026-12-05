@@ -474,7 +474,7 @@ window.App = (function () {
   themeBtn.addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); rerender(); });
   setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', function () { if (window.PageMotion) PageMotion.go(route); else route(); });
   route();
 
   return { updateProgress: updateProgress, route: route, stats: stats };
