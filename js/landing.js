@@ -2,10 +2,11 @@
 (function () {
   var CL = { bm: ['Business Management', '--c-bm'], ent: ['Entrepreneurship', '--c-ent'], fin: ['Finance', '--c-fin'], hosp: ['Hospitality', '--c-hosp'], mkt: ['Marketing', '--c-mkt'], pfl: ['Personal Finance', '--c-pfl'] };
   var GROUPS = [
-    ['Principles', 'First-year members', 'var(--c-hosp)'],
+    ['Principles', 'Intro role-plays', 'var(--c-hosp)'],
     ['Individual series', 'Role-play events', 'var(--blue)'],
     ['Team decision making', 'Case studies with a partner', 'var(--c-mkt)'],
-    ['Personal finance', 'PFL', 'var(--c-fin)']
+    ['Personal finance', 'PFL', 'var(--c-fin)'],
+    ['First-year events', 'Job Interview and Selling', 'var(--gold)']
   ];
   var EVENTS = window.GR_EVENT_LIST || []; // js/event-list.js
   var cats = document.getElementById('evCats'), list = document.getElementById('evList'),

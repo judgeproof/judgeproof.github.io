@@ -142,7 +142,7 @@ section { padding: clamp(3.5rem, 7vw, 6rem) clamp(1.2rem, 5vw, 3rem); max-width:
 .search svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; }
 .search input { flex: 1; border: 0; outline: 0; padding: .75rem 0; font: inherit; background: transparent; }
 .search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
-.cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8rem; margin-bottom: 2rem; }
+.cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: .8rem; margin-bottom: 2rem; }
 .cat { position: relative; text-align: left; padding: 1.1rem 1.1rem 1rem; border-radius: var(--r); border: 2px solid transparent; color: #fff; font: inherit; cursor: pointer; overflow: hidden; background: var(--cat, var(--blue)); transition: transform .15s; }
 .cat:hover { transform: translateY(-2px); }
 .cat b { display: block; font-size: 1rem; }
@@ -395,7 +395,6 @@ html.lenis, html.lenis body { height: auto; }
   .cat b { font-size: .95rem; }
   .cat small { font-size: .75rem; }
   .cat br, .cat .pill { display: none; }
-  .cat:last-child { grid-column: 1 / -1; }
   .grid { gap: .5rem; }
   .ev { padding: .6rem .7rem; }
   .final { margin: 0 1rem 3rem; border-radius: 22px; }
@@ -426,3 +425,8 @@ main, .frame, .foot { transition: opacity .22s ease; }
 .doc ul { padding-left: 1.2rem; }
 .doc li { margin: .45rem 0; }
 .doc a { color: var(--blue); font-weight: 600; }
+@media (max-width: 1180px) and (min-width: 901px) { .cats { grid-template-columns: repeat(3, 1fr); } }
+/* Gold "First-year events" card needs dark text to stay readable */
+.cat[data-g="4"], .cat[data-g="4"] b, .cat[data-g="4"] small { color: var(--ink) !important; }
+.cat[data-g="4"] small { opacity: .8; }
+.cat[data-g="4"] .pill { border-color: rgba(15,27,51,.6); }

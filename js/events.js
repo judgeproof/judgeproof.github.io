@@ -14,7 +14,7 @@ window.PFL_EVENTS = window.PFL_EVENTS || {};
   var TAG = { pfl: 'Finance', pfn: 'Finance', pbm: 'Business Management', pht: 'Hospitality', pmk: 'Marketing' };
   var SHORT = { 'Business Management & Administration': 'Business Management', 'Hospitality & Tourism': 'Hospitality' };
   function tagOf(e) { return e.cluster ? (SHORT[e.cluster] || e.cluster) : TAG[e.id]; }
-  var ORDER = ['pfl', 'pbm', 'pfn', 'pht', 'pmk', 'act', 'bfs', 'hrm', 'ent', 'hlm', 'qsrm', 'rfsm', 'aam', 'asm', 'bsm', 'fms', 'mcs', 'rms', 'sem', 'bltdm', 'btdm', 'etdm', 'ftdm', 'htdm', 'mtdm', 'stdm', 'ttdm'];
+  var ORDER = ['pfl', 'pbm', 'pen', 'pfn', 'pht', 'pmk', 'act', 'bfs', 'hrm', 'ent', 'hlm', 'qsrm', 'rfsm', 'aam', 'asm', 'bsm', 'fms', 'mcs', 'rms', 'sem', 'bltdm', 'btdm', 'etdm', 'ftdm', 'htdm', 'mtdm', 'stdm', 'ttdm', 'ji', 'sell'];
   ['pbm', 'pfn', 'pht', 'pmk'].forEach(function (k) { if (E[k] && !E[k].group) E[k].group = 'Principles'; });
   E.pfl.group = 'Personal finance';
   var id = null;

@@ -1,7 +1,7 @@
 /* Every event the site supports: [id, code, name, group, cluster].
-   group: 0 Principles, 1 Individual series, 2 Team decision making, 3 Personal finance. */
+   group: 0 Principles, 1 Individual series, 2 Team decision making, 3 Personal finance, 4 First-year events. */
 window.GR_EVENT_LIST = [
-  ['pbm', 'PBM', 'Principles of Business Management', 0, 'bm'], ['pfn', 'PFN', 'Principles of Finance', 0, 'fin'],
+  ['pbm', 'PBM', 'Principles of Business Management', 0, 'bm'], ['pen', 'PEN', 'Principles of Entrepreneurship', 0, 'ent'], ['pfn', 'PFN', 'Principles of Finance', 0, 'fin'],
   ['pht', 'PHT', 'Principles of Hospitality & Tourism', 0, 'hosp'], ['pmk', 'PMK', 'Principles of Marketing', 0, 'mkt'],
   ['act', 'ACT', 'Accounting Applications', 1, 'fin'], ['bfs', 'BFS', 'Business Finance', 1, 'fin'],
   ['hrm', 'HRM', 'Human Resources Management', 1, 'bm'], ['ent', 'ENT', 'Entrepreneurship', 1, 'ent'],
@@ -14,6 +14,7 @@ window.GR_EVENT_LIST = [
   ['etdm', 'ETDM', 'Entrepreneurship', 2, 'ent'], ['ftdm', 'FTDM', 'Financial Services', 2, 'fin'],
   ['htdm', 'HTDM', 'Hospitality Services', 2, 'hosp'], ['mtdm', 'MTDM', 'Marketing Management', 2, 'mkt'],
   ['stdm', 'STDM', 'Sports & Entertainment Marketing', 2, 'mkt'], ['ttdm', 'TTDM', 'Travel & Tourism', 2, 'hosp'],
-  ['pfl', 'PFL', 'Personal Financial Literacy', 3, 'pfl']
+  ['pfl', 'PFL', 'Personal Financial Literacy', 3, 'pfl'],
+  ['ji', 'JI', 'Job Interview', 4, 'bm'], ['sell', 'SELL', 'Selling', 4, 'mkt']
 ];
-window.GR_EVENT_GROUPS = ['Principles', 'Individual series', 'Team decision making', 'Personal finance'];
+window.GR_EVENT_GROUPS = ['Principles', 'Individual series', 'Team decision making', 'Personal finance', 'First-year events'];
