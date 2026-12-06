@@ -14,10 +14,19 @@ window.Exam = (function () {
   function clearRun() { Store.remove ? Store.remove('examRun') : Store.set('examRun', null); }
   function history() { return Store.get('examHistory', []) || []; }
 
-  // Pick n questions spread evenly across topics (as evenly as the bank allows).
+  // Pick n questions. With an event blueprint (topic weights like the real cluster exam),
+  // each topic gets its share first; the rest is spread evenly across topics.
   function pick(n) {
     var keys = U.shuffle(Object.keys(PFL_QUIZZES)), pools = {}, out = [];
     keys.forEach(function (k) { pools[k] = U.shuffle(PFL_QUIZZES[k].map(function (q, i) { return { topic: k, qi: i }; })); });
+    var bp = window.EVENT && EVENT.blueprint;
+    if (bp) {
+      var tot = 0; keys.forEach(function (k2) { tot += bp[k2] || 0; });
+      if (tot) keys.forEach(function (k2) {
+        var want = Math.round(n * (bp[k2] || 0) / tot);
+        while (want-- > 0 && pools[k2].length && out.length < n) out.push(pools[k2].pop());
+      });
+    }
     var k = 0, guard = 0;
     while (out.length < n && guard < 5000) {
       var key = keys[k % keys.length];

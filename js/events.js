@@ -9,7 +9,7 @@ window.PFL_EVENTS = window.PFL_EVENTS || {};
     blurb: 'Practice Personal Financial Literacy role-plays like the real event, then lock in the concepts.',
     exam: 'the online PFL exam',
     topics: window.PFL_TOPICS, flashcards: window.PFL_FLASHCARDS, scenarios: window.PFL_SCENARIOS,
-    quizzes: window.PFL_QUIZZES, guides: window.PFL_GUIDES, glossary: window.PFL_GLOSSARY, openers: window.PFL_JUDGE_OPENERS, look: {}
+    quizzes: window.PFL_QUIZZES, guides: window.PFL_GUIDES, glossary: window.PFL_GLOSSARY, openers: window.PFL_JUDGE_OPENERS, look: window.PFL_LOOK || {}, blueprint: window.PFL_BLUEPRINT
   };
   var TAG = { pfl: 'Finance', pfn: 'Finance', pbm: 'Business Management', pht: 'Hospitality', pmk: 'Marketing' };
   var SHORT = { 'Business Management & Administration': 'Business Management', 'Hospitality & Tourism': 'Hospitality' };
