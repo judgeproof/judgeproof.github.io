@@ -277,12 +277,12 @@ window.App = (function () {
       save(); U.toast('Timer defaults restored');
     });
     U.$('#sExport').addEventListener('click', function () {
-      var data = { app: 'glassready', version: 1, exported: new Date().toISOString(), data: {} };
+      var data = { app: 'judgeproof', version: 1, exported: new Date().toISOString(), data: {} };
       DATA_KEYS().forEach(function (k) { var v = Store.get(k, null); if (v !== null) data.data[k] = v; });
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'glassready-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'judgeproof-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });
@@ -293,12 +293,12 @@ window.App = (function () {
       r.onload = function () {
         try {
           var obj = JSON.parse(r.result);
-          if (!obj || (obj.app !== 'pfl-prep' && obj.app !== 'glassready') || typeof obj.data !== 'object') throw new Error('bad file');
+          if (!obj || (obj.app !== 'pfl-prep' && obj.app !== 'glassready' && obj.app !== 'judgeproof') || typeof obj.data !== 'object') throw new Error('bad file');
           var allowed = DATA_KEYS();
           Object.keys(obj.data).forEach(function (k) { if (allowed.indexOf(k) !== -1) Store.set(k, obj.data[k]); });
           U.toast('Backup restored');
           route();
-        } catch (err) { U.toast('That file is not a GlassReady backup'); }
+        } catch (err) { U.toast('That file is not a JudgeProof backup'); }
       };
       r.readAsText(f);
     });
@@ -315,7 +315,7 @@ window.App = (function () {
     var p = A.profile || {};
     box.innerHTML = '<h2>Account</h2>' +
       setting('Signed in as', esc(A.email || 'Google account'), '<button class="btn btn-sm" id="aOut">Log out</button>') +
-      setting('School or DECA chapter', 'Helps us see which chapters use GlassReady.', '<input type="text" id="aSchool" maxlength="80" value="' + esc(p.school || '') + '">') +
+      setting('School or DECA chapter', 'Helps us see which chapters use JudgeProof.', '<input type="text" id="aSchool" maxlength="80" value="' + esc(p.school || '') + '">') +
       setting('Grade', 'Change it when the school year changes.', '<div class="pill-select"><select id="aGrade">' + GRADES.map(function (g) { return '<option' + (p.grade === g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></div>') +
       setting('Delete account', 'Permanently deletes your account, profile and saved progress.', '<button class="btn btn-sm btn-danger" id="aDelete">Delete</button>');
     function saveProf() {
@@ -327,7 +327,7 @@ window.App = (function () {
     U.$('#aGrade').addEventListener('change', saveProf);
     U.$('#aOut').addEventListener('click', function () { A.signOut(); });
     U.$('#aDelete').addEventListener('click', function () {
-      if (!confirm('Delete your GlassReady account and all saved progress? This cannot be undone.')) return;
+      if (!confirm('Delete your JudgeProof account and all saved progress? This cannot be undone.')) return;
       A.deleteAccount().catch(function (e) { U.toast(A.niceError(e)); });
     });
   }
@@ -372,12 +372,12 @@ window.App = (function () {
   function about() {
     main.innerHTML =
       '<div class="page-head"><div class="ph-text"><h1>About</h1><p>A free, student-made study project.</p></div></div>' +
-      '<section class="panel"><p>GlassReady helps students practice for DECA competitive events: role-plays and case studies: timed prep and presentation, speaking or typing your answer, scoring yourself on the goals, and drilling the concepts with flashcards, quizzes and study guides.</p>' +
+      '<section class="panel"><p>JudgeProof helps students practice for DECA competitive events: role-plays and case studies: timed prep and presentation, speaking or typing your answer, scoring yourself on the goals, and drilling the concepts with flashcards, quizzes and study guides.</p>' +
       '<p><strong>Unofficial student-made study resource. Not affiliated with or endorsed by DECA Inc.</strong> All flashcards, scenarios, quiz questions and explanations are original. Nothing here is copied from official exams, practice tests, past role-plays or official performance indicators. For official rules and materials, use your chapter advisor and official event guidelines.</p>' +
       '<p>Financial figures such as interest rates, deposit insurance limits, tax brackets and contribution limits change over time. Always check current figures from official sources. Nothing on this site is personal financial advice.</p>' +
-      '<h2>Privacy</h2><p>' + (ACCOUNTS ? 'You sign in with Google or an email and password. Your profile (optional first name, school or chapter, grade and main event) and your progress are stored in your GlassReady account, which runs on Google Firebase, so they work on any device. Nothing is sold, shared or used for ads, and you can delete your account and everything in it from Settings at any time.' : 'No accounts, no tracking, no server. Progress is stored only in this browser.') + ' Speech-to-text uses your browser\'s built-in feature; some browsers send audio to their own service to transcribe it. Fonts load from Google Fonts.</p>' +
+      '<h2>Privacy</h2><p>' + (ACCOUNTS ? 'You sign in with Google or an email and password. Your profile (optional first name, school or chapter, grade and main event) and your progress are stored in your JudgeProof account, which runs on Google Firebase, so they work on any device. Nothing is sold, shared or used for ads, and you can delete your account and everything in it from Settings at any time.' : 'No accounts, no tracking, no server. Progress is stored only in this browser.') + ' Speech-to-text uses your browser\'s built-in feature; some browsers send audio to their own service to transcribe it. Fonts load from Google Fonts.</p>' +
       '<h2>Contribute</h2><p>All content lives in simple files in the <code>data/</code> folder, so adding a flashcard, scenario or quiz question means copying one entry and editing it.</p>' +
-      '<div class="row" style="gap:.6rem;flex-wrap:wrap"><button class="btn btn-gold" data-feedback>Send feedback</button><a class="btn" href="privacy.html">Privacy and terms</a><a class="btn" href="https://github.com/sourishde17-netizen/glassready" target="_blank" rel="noopener">View source ' + icon('external', 'ico-sm') + '</a></div></section>';
+      '<div class="row" style="gap:.6rem;flex-wrap:wrap"><button class="btn btn-gold" data-feedback>Send feedback</button><a class="btn" href="privacy.html">Privacy and terms</a><a class="btn" href="https://github.com/sourishde17-netizen/judgeproof" target="_blank" rel="noopener">View source ' + icon('external', 'ico-sm') + '</a></div></section>';
   }
 
   function notFound() {
@@ -419,7 +419,7 @@ window.App = (function () {
     if (!fn) { notFound(); name = null; }
     else cleanupFn = fn(parts.slice(1)) || null;
     if (location.hash !== prevHash) return;
-    document.title = (name === null ? 'Not found' : titles[name]) + ' · ' + EVENT.code + ' · GlassReady';
+    document.title = (name === null ? 'Not found' : titles[name]) + ' · ' + EVENT.code + ' · JudgeProof';
     U.$all('#siteNav a').forEach(function (a) {
       var target = a.getAttribute('href').replace(/^#\/?/, '');
       var active = target === name || (name === 'progress' && target === '');

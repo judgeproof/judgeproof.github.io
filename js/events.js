@@ -58,8 +58,8 @@ window.PFL_EVENTS = window.PFL_EVENTS || {};
   var n = 0;
   function build(brand) {
     var label = brand.querySelector('span:not(.brand-mark)');
-    if (label) label.innerHTML = 'GlassReady <small class="brand-ev">' + esc(ev.code) + '</small>';
-    brand.setAttribute('aria-label', 'GlassReady, ' + ev.code + ' dashboard');
+    if (label) label.innerHTML = 'JudgeProof <small class="brand-ev">' + esc(ev.code) + '</small>';
+    brand.setAttribute('aria-label', 'JudgeProof, ' + ev.code + ' dashboard');
     var i = n++;
     var wrap = document.createElement('div');
     wrap.className = 'ev-switch' + (brand.closest('.sidebar') ? ' sb-label' : '');

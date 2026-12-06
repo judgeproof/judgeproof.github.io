@@ -1,4 +1,4 @@
-/* GlassReady: extra Personal Financial Literacy content (new topics, questions, flashcards,
+/* JudgeProof: extra Personal Financial Literacy content (new topics, questions, flashcards,
    role-plays and the PFL exam blueprint). Built on PFL_PLUS from plus-helper.js.
    Coverage follows the PFL instructional areas (Earning Income, Spending, Saving, Investing,
    Managing Credit, Managing Risk). All questions, cards and role-plays are original.

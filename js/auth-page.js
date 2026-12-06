@@ -28,7 +28,7 @@ function setMode(m) {
   $('emailBtn').textContent = up ? 'Create account' : 'Log in';
   $('password').setAttribute('autocomplete', up ? 'new-password' : 'current-password');
   $('forgotBtn').hidden = up;
-  document.title = (up ? 'Sign up' : 'Log in') + ' · GlassReady';
+  document.title = (up ? 'Sign up' : 'Log in') + ' · JudgeProof';
   say($('accountMsg'), '');
 }
 $('tabUp').addEventListener('click', () => setMode('up'));

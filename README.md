@@ -1,4 +1,4 @@
-# GlassReady
+# JudgeProof
 
 A free study site for students preparing for DECA competitive events: role-plays, team case studies, cluster exams and Personal Financial Literacy. It is plain HTML, CSS and JavaScript, with no build step and no backend.
 

@@ -1,4 +1,4 @@
-/* Shared Firebase setup for GlassReady accounts (ES module). */
+/* Shared Firebase setup for JudgeProof accounts (ES module). */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
