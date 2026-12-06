@@ -126,6 +126,8 @@
     var id = a.getAttribute('href'); if (id.length < 2) return;
     var el = document.querySelector(id); if (!el) return;
     e.preventDefault();
+    // The logo just glides back to the top (no fade, nothing at all if already there).
+    if (id === '#top') { if (window.scrollY > 4) lenis.scrollTo(0, { duration: 0.9 }); return; }
     if (busy) return; busy = true;
     root.classList.add('jumping');
     setTimeout(function () {
