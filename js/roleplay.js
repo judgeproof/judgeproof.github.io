@@ -144,7 +144,6 @@ window.RolePlay = (function () {
       if (i === j) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
     });
     if (cur.timer) { cur.timer.stop(); cur.timer = null; }
-    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     stopListening();
     var body = U.$('#rpBody');
     U.$('#rpSplit').classList.toggle('solo', p === 'review');
@@ -341,10 +340,9 @@ window.RolePlay = (function () {
   function judgeCard(label, text, extra) {
     return '<div class="judge-pop" role="status"><div class="jp-head"><span class="jp-av">' + esc(cur.judge.name.replace(/^(Mr|Mrs|Ms|Dr)\.\s*/, '').charAt(0)) + '</span>' +
       '<span class="spacer"><b>' + esc(cur.judge.name) + '</b><span class="muted small"> · ' + label + '</span></span>' +
-      (window.speechSynthesis ? '<button class="btn btn-sm btn-ghost jp-hear" aria-label="Hear the judge">' + icon('mic', 'ico-sm') + ' Hear it</button>' : '') + '</div>' +
+      '</div>' +
       '<p class="jp-q">"' + esc(text) + '"</p>' + (extra || '') + '</div>';
   }
-  function bindHear(text) { var h = U.$('#rpJudge .jp-hear'); if (h) h.addEventListener('click', function () { speakJudge(text, true); }); }
   function addLine(text) {
     var r = U.$('#rpResponse'); if (!r) return;
     r.value = r.value.replace(/\s*$/, '') + (r.value.trim() ? '\n\n' : '') + '[Judge: ' + text + ']\n';
@@ -355,9 +353,7 @@ window.RolePlay = (function () {
     Sfx.play('ding');
     U.$('#rpJudge').innerHTML = judgeCard('opens the role-play', line,
       '<p class="jp-tip">Greet them, introduce yourself in role, then work through your goals. When you finish, press <strong>I\'m done presenting</strong> and the judge will ask two questions, just like the real event.</p>');
-    bindHear(line);
     if (!/\[Judge:/.test(U.$('#rpResponse').value)) { var r = U.$('#rpResponse'); r.value = '[Judge: ' + line + ']\n' + r.value; cur.response = r.value; updateWords(); }
-    if (cur.cfg.judgeVoice) speakJudge(line, true);
   }
   function askJudge(cutIn) {
     var j = cur && cur.judge;
@@ -370,30 +366,19 @@ window.RolePlay = (function () {
     U.$('#rpJudge').innerHTML = judgeCard('question ' + (j.qi + 1) + ' of 2', say,
       '<p class="jp-tip hidden" id="jpTip"><strong>A strong answer covers:</strong> ' + esc(f.tip) + '</p>' +
       '<div class="row jp-actions"><button class="btn btn-sm btn-light" id="jpDone">' + icon('check', 'ico-sm') + ' I answered</button><button class="btn btn-sm" id="jpShow">Peek at a strong answer</button></div>');
-    bindHear(say);
     U.$('#jpDone').addEventListener('click', function () { j.qi++; if (j.qi < j.qs.length) askJudge(false); else judgeClose(); });
     U.$('#jpShow').addEventListener('click', function () { U.$('#jpTip').classList.remove('hidden'); this.remove(); });
     var dt = U.$('#rpDoneTalk'); if (dt) dt.hidden = true;
     addLine(say);
-    if (cur.cfg.judgeVoice) speakJudge(say, true);
   }
   function judgeClose() {
     var j = cur.judge; j.step = 'closed';
     var line = 'Thank you so much. That really helps, and I feel a lot better about what to do next. I appreciate your time.';
     Sfx.play('complete');
     U.$('#rpJudge').innerHTML = judgeCard('closes the role-play', line, '<p class="jp-tip">Role-play complete. Thank the judge, then press <strong>Finish &amp; review</strong> to score yourself.</p>');
-    bindHear(line);
     addLine(line);
     U.$('#rpSubmit').classList.add('pulse-gold');
-    if (cur.cfg.judgeVoice) speakJudge(line, false); else stopListening();
-  }
-  function speakJudge(text, resume) {
-    if (!Voice.supported || !cur) return;
-    var wasListening = cur.wantListen;
-    if (wasListening) stopListening();
-    Voice.speak(text, { lang: cur.cfg.speechLang || 'en-US', voice: cur.cfg.voiceName, onend: function () {
-      if (resume && wasListening && cur && cur.phase === 'present' && !(cur.timer && cur.timer.finished)) startListening();
-    } });
+    stopListening();
   }
 
   function vocabUsed(text) {
@@ -504,7 +489,6 @@ window.RolePlay = (function () {
   }
 
   function cleanup() {
-    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     if (!cur) return;
     if (cur.timer) cur.timer.stop();
     stopListening();
