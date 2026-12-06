@@ -81,6 +81,10 @@ async function start(user, profile) {
       clearLocal(); ls.del(OWNER); ls.del(UID);
       location.href = 'index.html';
     },
+    async send(p) {
+      await F.addDoc(F.collection(F.db, p.kind === 'mistake' ? 'reports' : 'feedback'),
+        Object.assign({}, p, { uid: user.uid, email: user.email || '', createdAt: Date.now() }));
+    },
     async updateProfile(fields) {
       await F.setDoc(F.profileRef(user.uid), fields, { merge: true });
       Object.assign(profile, fields);

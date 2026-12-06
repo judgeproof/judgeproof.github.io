@@ -1247,3 +1247,27 @@ main.pt-out { transition: opacity .28s ease, transform .28s ease; transform: tra
 /* GlassReady glass trophy mark: the SVG paints its own tile */
 .brand-mark, [data-theme="light"] .brand-mark { background: none !important; padding: 0; box-shadow: 0 6px 14px rgba(21,101,216,.28); }
 .brand-mark svg { width: 100% !important; height: 100% !important; border-radius: inherit; stroke: none; }
+
+/* Report a mistake / Send feedback dialog (js/report.js) */
+.rpt-dialog { border: 0; padding: 0; border-radius: 20px; width: min(480px, calc(100vw - 2rem)); background: var(--surface, #fff); color: var(--text); box-shadow: 0 30px 80px rgba(3,14,40,.35); }
+.rpt-dialog::backdrop { background: rgba(7,19,48,.55); backdrop-filter: blur(3px); }
+.rpt-dialog[open] { animation: rptIn .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes rptIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.rpt-form { padding: 1.4rem 1.4rem 1.2rem; }
+.rpt-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.rpt-head h2 { margin: 0; font-size: 1.25rem; }
+.rpt-x { border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--text-2); cursor: pointer; padding: .2rem .4rem; border-radius: 8px; }
+.rpt-x:hover { background: var(--surface-2, rgba(0,0,0,.05)); }
+.rpt-sub { color: var(--text-2); margin: .3rem 0 .9rem; font-size: .93rem; }
+.rpt-q { margin: 0 0 .9rem; padding: .7rem .9rem; border-radius: 12px; background: var(--surface-2, #F4F6FA); font-size: .88rem; color: var(--text-2); max-height: 6.5em; overflow: auto; }
+.rpt-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .8rem; }
+.rpt-chip { font: inherit; font-size: .85rem; font-weight: 600; padding: .4rem .8rem; border-radius: 999px; border: 1.5px solid var(--border, #E3E8F0); background: transparent; color: var(--text); cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.rpt-chip:hover { border-color: var(--primary, #1565D8); }
+.rpt-chip[aria-pressed="true"] { background: var(--primary, #1565D8); border-color: var(--primary, #1565D8); color: #fff; }
+.rpt-form textarea { width: 100%; font: inherit; font-size: .95rem; padding: .7rem .85rem; border-radius: 12px; border: 1.5px solid var(--border, #E3E8F0); background: var(--surface-2, #F7F9FC); color: var(--text); resize: vertical; min-height: 90px; }
+.rpt-form textarea:focus { outline: none; border-color: var(--primary, #1565D8); }
+.rpt-msg { margin: .5rem 0 0; font-size: .86rem; font-weight: 600; color: #C42B33; min-height: 1.2em; }
+.rpt-msg.ok { color: #1E7B3A; }
+.rpt-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .6rem; }
+.rpt-link { border: 0; background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 0; margin-top: .6rem; display: inline-flex; align-items: center; gap: .3rem; }
+.rpt-link:hover { color: var(--primary, #1565D8); }

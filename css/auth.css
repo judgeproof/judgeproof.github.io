@@ -71,3 +71,4 @@ h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -.03em; line-height: 
 
 @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { .card { animation: none; } .tab-glider { transition: none; } }
+.fine a { color: var(--blue); font-weight: 600; }

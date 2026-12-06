@@ -189,7 +189,8 @@ window.Quiz = (function () {
     if (ok && run.streak >= 3) Sfx.play('streak');
     celebrate(ok, U.$all('.q-option')[i]);
     U.$('#qzFeedback').innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + '"><strong>' +
-      (ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + LETTERS[q.answer] + ': ' + esc(q.options[q.answer])) + '</strong>' + esc(q.src.x) + note + '</div>';
+      (ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + LETTERS[q.answer] + ': ' + esc(q.options[q.answer])) + '</strong>' + esc(q.src.x) + note + '<button type="button" class="rpt-link" id="qzReport">' + icon('flag', 'ico-sm') + ' Report a mistake</button></div>';
+    U.$('#qzReport').addEventListener('click', function () { Report.open('mistake', { question: q.src.q, answer: q.options[q.answer], topic: q.topic || '' }); });
     var nb = U.$('#qzNext');
     nb.innerHTML = (run.i === run.qs.length - 1 ? 'See results ' : 'Next ') + icon('arrow', 'ico-sm');
     nb.classList.remove('hidden');
