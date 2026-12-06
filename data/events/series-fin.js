@@ -110,7 +110,7 @@ PFL_SERIES({
     ['Two projects cost the same. Project A pays back in 2 years and B in 5. Based on payback alone:', ['A is less risky', 'B is less risky', 'They are equal', 'Neither pays back'], 0, 'Faster payback means less time at risk.'],
     ['Pro forma financial statements are:', ['Projected future statements', 'Last year\'s tax return', 'Bank statements', 'Payroll records'], 0, 'They show what results may look like under a plan.'],
     ['A line of credit is best used for:', ['Short-term, changing cash needs', 'Buying a building', 'Paying dividends forever', 'Long-term expansion only'], 0, 'Borrow and repay as needed.'],
-    ['Which action improves a company\'s working capital?', ['Collecting receivables', 'Taking on short-term debt to pay dividends', 'Buying unneeded inventory', 'Paying bills before they are due without a discount'], 0, 'Turning receivables into cash strengthens current assets.']
+    ['Which action increases a company\'s working capital?', ['Refinancing a short-term loan into a long-term loan', 'Taking on short-term debt to pay dividends', 'Buying inventory on 30-day credit', 'Using cash to pay suppliers early'], 0, 'Moving debt from current to long-term lowers current liabilities, so working capital rises. Collecting receivables or paying bills only swaps one current item for another.']
   ],
   scenarios: [
     ['bfs-machine', 'Buy, Lease or Wait?', 'Intermediate', 'A financial analyst at a manufacturing company.', 'Mr. Reid, 53, the company\'s operations vice president.',
@@ -239,7 +239,7 @@ PFL_SERIES({
     ['A competitive advantage is:', ['Something that makes a business better than rivals in customers\' eyes', 'A lower tax rate', 'A large office', 'More employees'], 0, 'It might be price, quality, service or uniqueness.'],
     ['Venture capitalists usually invest in businesses that:', ['Have high growth potential', 'Never plan to grow', 'Are hobbies', 'Are closing'], 0, 'They seek large returns to offset high risk.'],
     ['Which trait helps entrepreneurs most?', ['Avoiding all risk', 'Persistence and adaptability', 'Ignoring customers', 'Working alone always'], 1, 'Most businesses face setbacks before succeeding.'],
-    ['Intellectual property for a startup\'s new logo is protected by a:', ['Trademark', 'Patent', 'Lease', 'Warranty'], 0, 'Trademarks protect brand identity.'],
+    ['A startup\'s new logo can be protected as intellectual property with a:', ['Trademark', 'Patent', 'Lease', 'Warranty'], 0, 'Trademarks protect brand identity.'],
     ['Market research for a startup should first identify:', ['Target customers and their needs', 'The office color', 'Employee birthdays', 'Stock prices'], 0, 'Knowing customers shapes everything else.'],
     ['Giving up ownership to an investor means the entrepreneur:', ['Keeps all profits', 'Shares future profits and some control', 'Owes monthly loan payments', 'Pays no taxes'], 1, 'Equity investors become part owners.']
   ],

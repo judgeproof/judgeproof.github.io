@@ -51,11 +51,11 @@ window.Exam = (function () {
       '<div class="crumb"><a href="#/quizzes">Quizzes</a> / Mock exam</div>' +
       '<div class="page-head"><div class="ph-text"><h1>Mock exam</h1><p>A timed multiple-choice test like ' + EVENT.exam + '. No answers shown until you submit.</p></div></div>' +
       '<div class="ex-modes">' + MODES.map(function (m, i) {
-        return '<button class="bt ex-mode' + (i === 0 ? ' bt-hero' : '') + '" data-mode="' + m.id + '"><span class="bt-label">' + esc(m.label) + '</span><span class="ex-n">' + m.n + '<small> questions</small></span><span class="bt-foot">' + m.min + ' minutes · all 7 topics</span><span class="ex-go">Start ' + icon('arrow', 'ico-sm') + '</span></button>';
+        return '<button class="bt ex-mode' + (i === 0 ? ' bt-hero' : '') + '" data-mode="' + m.id + '"><span class="bt-label">' + esc(m.label) + '</span><span class="ex-n">' + m.n + '<small> questions</small></span><span class="bt-foot">' + m.min + ' minutes · all ' + Object.keys(PFL_QUIZZES).length + ' topics</span><span class="ex-go">Start ' + icon('arrow', 'ico-sm') + '</span></button>';
       }).join('') + '</div>' +
       '<div class="grid-2" style="margin-top:1.4rem">' +
         '<section class="bt"><h2 style="font-size:1.15rem;margin:0 0 .5rem">How it works</h2><ul class="cram-list">' +
-          '<li>Questions are drawn from all ' + total + ' in the bank, spread evenly across topics.</li>' +
+          '<li>Questions are drawn from all ' + total + ' in the bank, ' + (window.EVENT && EVENT.blueprint ? 'weighted across topics like the real exam' : 'spread evenly across topics') + '.</li>' +
           '<li>Change answers or flag questions any time before you submit.</li>' +
           '<li>When time runs out, the exam submits itself.</li>' +
           '<li>Missed questions go to <a href="#/quizzes/mistakes">Mistake review</a>.</li>' +

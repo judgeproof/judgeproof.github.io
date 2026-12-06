@@ -17,7 +17,7 @@
       ['Which accounting principle says to record expenses in the same period as the revenue they helped earn?', ['Matching principle', 'Going concern', 'Cost principle', 'Full disclosure'], 0, 'Matching shows true profit for each period.'],
       ['Prepaid rent for next year is recorded as:', ['An expense right away', 'An asset until it is used', 'Revenue', 'A liability'], 1, 'It becomes an expense as each month passes.'],
       ['A business owner takes $2,000 from the business for personal use. This is a(n):', ['Revenue', 'Expense', 'Owner withdrawal (draw)', 'Asset purchase'], 2, 'Draws reduce owner\'s equity.'],
-      ['Why should businesses keep personal and business accounts separate?', ['It is more fun', 'It makes records accurate and protects liability', 'Banks require it for all people', 'It avoids all taxes'], 1, 'Separate accounts make bookkeeping and taxes clearer.']
+      ['Why should businesses keep personal and business accounts separate?', ['It is more fun', 'It keeps records accurate and helps protect the owner from personal liability', 'Banks require it for all people', 'It avoids all taxes'], 1, 'Separate accounts make bookkeeping and taxes clearer and support the legal separation between owner and business.']
     ],
     fa: [
       ['A current ratio of 0.8 suggests a business:', ['Can easily pay short-term bills', 'May struggle to pay short-term bills', 'Has no debt', 'Is very profitable'], 1, 'Current liabilities are larger than current assets.'],
@@ -41,7 +41,7 @@
       ['Which is an example of a secured loan?', ['Credit card', 'Personal loan with no collateral', 'Auto loan', 'Payday loan'], 2, 'The car secures the loan.'],
       ['A credit report shows:', ['Your salary', 'Your borrowing and payment history', 'Your savings balance', 'Your tax refund'], 1, 'Lenders use it to judge character.'],
       ['The prime rate is:', ['The rate banks charge their most creditworthy customers', 'The tax rate', 'The inflation rate', 'A stock index'], 0, 'Many loan rates are based on the prime rate.'],
-      ['Which institution is owned by its members?', ['Commercial bank', 'Credit union', 'Investment bank', 'Insurance company'], 1, 'Credit union members are also owners.'],
+      ['Which institution is owned by its members?', ['Commercial bank', 'Credit union', 'Investment bank', 'Payday lender'], 1, 'Credit union members are also owners.'],
       ['Monetary policy is controlled by:', ['Congress', 'The Federal Reserve', 'The SEC', 'State governments'], 1, 'The Fed manages money supply and interest rates.'],
       ['Higher interest rates generally cause businesses to:', ['Borrow more', 'Borrow less', 'Hire more', 'Raise dividends'], 1, 'Borrowing costs more, so businesses often delay expansion.'],
       ['An APR includes:', ['Only the interest rate', 'Interest plus certain fees, as a yearly rate', 'Only fees', 'The loan amount'], 1, 'APR shows the true yearly cost of borrowing.'],

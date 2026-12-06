@@ -5,7 +5,7 @@
   var E = PFL_EVENTS.pbm;
   var Q = {
     law: [
-      ['A 16-year-old signs a contract to buy a car. The contract is usually:', ['Fully binding on both sides', 'Voidable by the minor', 'Illegal for the seller', 'Binding only on the minor'], 1, 'Minors lack full capacity, so most of their contracts can be canceled by the minor.'],
+      ['A 16-year-old signs a contract to buy a car. The contract is usually:', ['Fully binding on both sides', 'Voidable by the minor', 'Illegal for the seller', 'Binding only on the minor'], 1, 'Minors lack full capacity, so the minor can usually cancel the contract, while the adult seller is still bound. Contracts for necessities are an exception.'],
       ['Which business form is owned by shareholders and is a separate legal entity?', ['Sole proprietorship', 'General partnership', 'Corporation', 'Franchise agreement'], 2, 'A corporation exists apart from its owners, which limits their liability.'],
       ['A new invention can be protected from copying for a set number of years with a:', ['Trademark', 'Copyright', 'Patent', 'License plate'], 2, 'Patents protect inventions and processes.'],
       ['A song, book or video is protected by:', ['Copyright', 'Patent', 'Trademark', 'Warranty'], 0, 'Copyright protects original creative works.'],
@@ -39,7 +39,7 @@
     econ: [
       ['In a market economy, what to produce is mostly decided by:', ['The government', 'Consumers and businesses', 'Tradition', 'Random chance'], 1, 'Supply, demand and competition guide market economies.'],
       ['Which economic system mixes private business with some government control?', ['Pure market', 'Command', 'Mixed economy', 'Traditional'], 2, 'The U.S. is a mixed economy.'],
-      ['GDP measures:', ['A country\'s total population', 'The value of all final goods and services a country produces', 'Government debt', 'Stock prices'], 1, 'Gross domestic product tracks economic output.'],
+      ['GDP measures:', ['A country\'s total population', 'The value of all final goods and services produced within a country', 'Government debt', 'Stock prices'], 1, 'Gross domestic product tracks economic output.'],
       ['If many new coffee shops open in a town, competition will most likely:', ['Raise prices and lower quality', 'Lower prices or improve quality', 'Have no effect', 'Eliminate demand'], 1, 'Competition pushes businesses to offer better value.'],
       ['A market with only a few large sellers, like airlines, is an:', ['Oligopoly', 'Monopoly', 'Pure competition', 'Traditional economy'], 0, 'An oligopoly has a small number of big competitors.'],
       ['When the Federal Reserve raises interest rates, borrowing usually:', ['Gets cheaper', 'Gets more expensive', 'Stays the same', 'Stops completely'], 1, 'Higher rates make loans cost more, which can slow spending and inflation.'],

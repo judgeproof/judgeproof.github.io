@@ -35,7 +35,7 @@ PFL_SERIES({
     ['When a hotel "walks" a guest, it should:', ['Charge the guest extra', 'Arrange and pay for a comparable room nearby and transportation', 'Ask the guest to leave', 'Ignore the guest'], 1, 'Good walk policies protect loyalty.'],
     ['The night audit in a hotel:', ['Cleans the lobby', 'Balances the day\'s guest charges and payments', 'Plans weddings', 'Fixes elevators'], 1, 'It closes out the day\'s financial records.'],
     ['Room attendants are typically assigned work by:', ['Number of rooms or credits to clean in a shift', 'Their age', 'Guest tips', 'Room price only'], 0, 'Housekeeping sets productivity standards.'],
-    ['Which is a key card system mainly for?', ['Guest security and access control', 'Marketing', 'Billing only', 'Decoration'], 0, 'Cards can be reset and track access.'],
+    ['What is a hotel key card system mainly used for?', ['Guest security and access control', 'Marketing', 'Billing only', 'Decoration'], 0, 'Cards can be re-coded for each guest, stop working at checkout and record which doors were opened.'],
     ['A hotel\'s "pace" report shows:', ['Bookings on the books for future dates compared with past years', 'Employee walking speed', 'Elevator speed', 'Check-in times'], 0, 'Pace helps forecast and adjust prices.'],
     ['Brand standards are:', ['Rules a franchise hotel must follow for quality and consistency', 'Optional suggestions', 'Tax laws', 'Guest reviews'], 0, 'They keep the guest experience consistent across locations.'],
     ['Which helps reduce housekeeping costs without hurting service?', ['Optional daily cleaning for multi-night stays', 'Skipping cleaning between guests', 'Using no checklists', 'Cutting all staff'], 0, 'Many hotels let guests opt out of daily service.'],

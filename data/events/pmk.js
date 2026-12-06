@@ -106,43 +106,43 @@ PFL_EVENTS.pmk = {
   quizzes: {
     mkt: [
       { q: 'Which is NOT one of the 4 Ps of marketing?', o: ['Product', 'Price', 'People', 'Promotion'], a: 2, x: 'The 4 Ps are product, price, place and promotion.' },
-      { q: 'Grouping customers by lifestyle and values is segmenting by:', o: ['Demographics', 'Geography', 'Psychographics', 'Behavior'], a: 2, x: 'Psychographics covers interests, attitudes and lifestyles.' },
+      { q: 'Grouping customers by lifestyle and values is segmenting by:', o: ['Demographics', 'Geography', 'Behavior', 'Psychographics'], a: 3, x: 'Psychographics covers interests, attitudes and lifestyles.' },
       { q: 'A business surveys 300 of its customers. This survey produces:', o: ['Primary data', 'Secondary data', 'Census data', 'Financial data'], a: 0, x: 'It is new information collected for a specific purpose.' },
-      { q: 'In a SWOT analysis, a new competitor opening nearby is a:', o: ['Strength', 'Weakness', 'Opportunity', 'Threat'], a: 3, x: 'Threats are external factors that could hurt the business.' },
-      { q: 'A company sells $1.5 million in a $12 million market. Its market share is:', o: ['8%', '12.5%', '15%', '1.5%'], a: 1, x: '$1.5M ÷ $12M = 0.125, or 12.5%.' },
+      { q: 'In a SWOT analysis, a new competitor opening nearby is a:', o: ['Strength', 'Threat', 'Opportunity', 'Weakness'], a: 1, x: 'Threats are external factors that could hurt the business.' },
+      { q: 'A company sells $1.5 million in a $12 million market. Its market share is:', o: ['12.5%', '8%', '15%', '1.5%'], a: 0, x: '$1.5M ÷ $12M = 0.125, or 12.5%.' },
       { q: 'A target market is:', o: ['Every possible customer', 'The specific group a business focuses on', 'Only current customers', 'A competitor\'s customers'], a: 1, x: 'Focusing on one group makes marketing more effective.' }
     ],
     product: [
-      { q: 'Sales are rising fast and competitors are entering. The product is in the:', o: ['Introduction stage', 'Growth stage', 'Maturity stage', 'Decline stage'], a: 1, x: 'Growth brings rapid sales increases and new competition.' },
-      { q: 'Which stage usually has the most price competition and flat sales?', o: ['Introduction', 'Growth', 'Maturity', 'Development'], a: 2, x: 'In maturity, many competitors fight over a stable market.' },
-      { q: 'A haircut cannot be stored and sold tomorrow. This shows a service is:', o: ['Tangible', 'Perishable', 'Durable', 'Separable'], a: 1, x: 'Unused service capacity is lost.' },
-      { q: 'Customers who buy the same sneaker brand every time show:', o: ['Brand loyalty', 'Price skimming', 'Market saturation', 'Bait and switch'], a: 0, x: 'Loyal customers stick with a brand they trust.' },
+      { q: 'Sales are rising fast and competitors are entering. The product is in the:', o: ['Introduction stage', 'Maturity stage', 'Growth stage', 'Decline stage'], a: 2, x: 'Growth brings rapid sales increases and new competition.' },
+      { q: 'Which stage usually has the most price competition and flat sales?', o: ['Introduction', 'Growth', 'Development', 'Maturity'], a: 3, x: 'In maturity, many competitors fight over a stable market.' },
+      { q: 'A haircut cannot be stored and sold tomorrow. This shows a service is:', o: ['Tangible', 'Durable', 'Perishable', 'Separable'], a: 2, x: 'Unused service capacity is lost.' },
+      { q: 'Customers who buy the same sneaker brand every time show:', o: ['Bait and switch', 'Price skimming', 'Market saturation', 'Brand loyalty'], a: 3, x: 'Loyal customers stick with a brand they trust.' },
       { q: 'A company that sells regular, diet and cherry versions of a soda has a:', o: ['Product line', 'Monopoly', 'Channel', 'Franchise'], a: 0, x: 'Related products sold together form a product line.' },
-      { q: 'Packaging serves two main purposes:', o: ['Protecting and promoting the product', 'Raising taxes and prices', 'Hiring and training', 'Shipping and billing'], a: 0, x: 'Good packaging keeps the product safe and catches the eye.' }
+      { q: 'Packaging serves two main purposes:', o: ['Raising taxes and prices', 'Protecting and promoting the product', 'Hiring and training', 'Shipping and billing'], a: 1, x: 'Good packaging keeps the product safe and catches the eye.' }
     ],
     price: [
       { q: 'A new streaming service starts at a very low price to attract subscribers fast. This is:', o: ['Price skimming', 'Penetration pricing', 'Prestige pricing', 'Price fixing'], a: 1, x: 'Penetration pricing builds market share quickly.' },
-      { q: 'A new game console launches at a high price that drops over time. This is:', o: ['Price skimming', 'Penetration pricing', 'Bundle pricing', 'Odd pricing'], a: 0, x: 'Early buyers pay more, then the price drops to reach more buyers.' },
-      { q: 'An item costs $20 and sells for $30. The markup on cost is:', o: ['33%', '50%', '10%', '150%'], a: 1, x: '($30 − $20) ÷ $20 = 0.50, or 50%.' },
-      { q: 'A product costs $20 and the store uses a 40% markup on cost. The price is:', o: ['$24', '$28', '$40', '$60'], a: 1, x: '$20 × 1.40 = $28.' },
-      { q: 'Two rival gas stations secretly agree to charge the same high price. This is:', o: ['Competitive pricing', 'Price fixing', 'Psychological pricing', 'Bundling'], a: 1, x: 'Price fixing is illegal because it removes competition.' },
-      { q: 'Fixed costs are $9,000, price is $15 and variable cost is $6. The break-even point is:', o: ['600 units', '1,000 units', '1,500 units', '9,000 units'], a: 1, x: '$9,000 ÷ ($15 − $6) = 1,000 units.' }
+      { q: 'A new game console launches at a high price that drops over time. This is:', o: ['Odd pricing', 'Penetration pricing', 'Bundle pricing', 'Price skimming'], a: 3, x: 'Early buyers pay more, then the price drops to reach more buyers.' },
+      { q: 'An item costs $20 and sells for $30. The markup on cost is:', o: ['33%', '10%', '50%', '150%'], a: 2, x: '($30 − $20) ÷ $20 = 0.50, or 50%.' },
+      { q: 'A product costs $20 and the store uses a 40% markup on cost. The price is:', o: ['$28', '$24', '$40', '$60'], a: 0, x: '$20 × 1.40 = $28.' },
+      { q: 'Two rival gas stations secretly agree to charge the same high price. This is:', o: ['Competitive pricing', 'Bundling', 'Psychological pricing', 'Price fixing'], a: 3, x: 'Price fixing is illegal because it removes competition.' },
+      { q: 'Fixed costs are $9,000, price is $15 and variable cost is $6. The break-even point is:', o: ['600 units', '1,500 units', '1,000 units', '9,000 units'], a: 2, x: '$9,000 ÷ ($15 − $6) = 1,000 units.' }
     ],
     promo: [
       { q: 'A "buy one, get one free" weekend deal is an example of:', o: ['Public relations', 'Sales promotion', 'Personal selling', 'Branding'], a: 1, x: 'Sales promotions are short-term incentives to buy now.' },
-      { q: 'A local paper writes a story about a store\'s charity drive. This is:', o: ['Advertising', 'Public relations', 'Sales promotion', 'Personal selling'], a: 1, x: 'Earned news coverage is public relations.' },
-      { q: 'In AIDA, the "A" at the end stands for:', o: ['Attention', 'Advertising', 'Action', 'Awareness'], a: 2, x: 'Attention, Interest, Desire, Action. The goal is getting the customer to act.' },
-      { q: 'A $4,000 campaign brings in $12,000 in sales. The ROI is:', o: ['300%', '200%', '33%', '8,000%'], a: 1, x: '($12,000 − $4,000) ÷ $4,000 = 2.0, or 200%.' },
-      { q: 'The best way to reach teenagers with a new snack is usually:', o: ['Newspaper ads', 'Social media and short videos', 'Radio talk shows', 'Billboards near offices'], a: 1, x: 'Choose channels the target market actually uses.' },
-      { q: 'The first step in planning a promotional campaign is to:', o: ['Pick a font', 'Set a clear goal', 'Buy ads', 'Hire an influencer'], a: 1, x: 'A goal guides the target, channels, budget and how you measure success.' }
+      { q: 'A local paper writes a story about a store\'s charity drive. This is:', o: ['Public relations', 'Advertising', 'Sales promotion', 'Personal selling'], a: 0, x: 'Earned news coverage is public relations.' },
+      { q: 'In AIDA, the "A" at the end stands for:', o: ['Attention', 'Action', 'Advertising', 'Awareness'], a: 1, x: 'Attention, Interest, Desire, Action. The goal is getting the customer to act.' },
+      { q: 'A $4,000 campaign brings in $12,000 in sales. The ROI is:', o: ['200%', '300%', '33%', '8,000%'], a: 0, x: '($12,000 − $4,000) ÷ $4,000 = 2.0, or 200%.' },
+      { q: 'The best way to reach teenagers with a new snack is usually:', o: ['Newspaper ads', 'Radio talk shows', 'Social media and short videos', 'Billboards near offices'], a: 2, x: 'Choose channels the target market actually uses.' },
+      { q: 'The first step in planning a promotional campaign is to:', o: ['Pick a font', 'Hire an influencer', 'Buy ads', 'Set a clear goal'], a: 3, x: 'A goal guides the target, channels, budget and how you measure success.' }
     ],
     sell: [
-      { q: 'What should a salesperson do right after approaching a customer?', o: ['Close the sale', 'Determine the customer\'s needs', 'Suggest add-ons', 'Lower the price'], a: 1, x: 'Ask questions and listen before presenting any product.' },
-      { q: '"This jacket keeps you warm and dry on cold game days" describes a:', o: ['Feature', 'Benefit', 'Objection', 'Channel'], a: 1, x: 'It explains what the jacket does for the customer.' },
+      { q: 'What should a salesperson do right after approaching a customer?', o: ['Close the sale', 'Suggest add-ons', 'Determine the customer\'s needs', 'Lower the price'], a: 2, x: 'Ask questions and listen before presenting any product.' },
+      { q: '"This jacket keeps you warm and dry on cold game days" describes a:', o: ['Feature', 'Channel', 'Objection', 'Benefit'], a: 3, x: 'It explains what the jacket does for the customer.' },
       { q: 'A customer says, "It\'s more than I wanted to spend." This is a(n):', o: ['Close', 'Objection', 'Approach', 'Benefit'], a: 1, x: 'Respond by showing value, offering options or explaining payment plans.' },
       { q: 'Recommending a screen protector after selling a phone is:', o: ['Suggestion selling', 'Bait and switch', 'Price fixing', 'Public relations'], a: 0, x: 'Suggestion selling adds related items that help the customer.' },
-      { q: 'A bakery selling only through its own website uses a(n):', o: ['Indirect channel', 'Direct channel', 'Wholesaler', 'Agent'], a: 1, x: 'Direct channels go straight from producer to consumer.' },
-      { q: 'A salesperson earns 5% commission on $18,000 in sales. The commission is:', o: ['$90', '$900', '$1,800', '$360'], a: 1, x: '$18,000 × 0.05 = $900.' }
+      { q: 'A bakery selling only through its own website uses a(n):', o: ['Indirect channel', 'Wholesaler', 'Direct channel', 'Agent'], a: 2, x: 'Direct channels go straight from producer to consumer.' },
+      { q: 'A salesperson earns 5% commission on $18,000 in sales. The commission is:', o: ['$90', '$360', '$1,800', '$900'], a: 3, x: '$18,000 × 0.05 = $900.' }
     ]
   },
 

@@ -40,10 +40,10 @@ PFL_EVENTS.pbm = {
       sections: [
         { h: 'Scarcity and choices', body: '<p>Resources are limited but wants are not, so every choice has an <strong>opportunity cost</strong>: the value of the next best option you gave up. The four <strong>factors of production</strong> are land, labor, capital and entrepreneurship.</p>' },
         { h: 'Supply and demand', body: '<p>When price rises, people buy less (<strong>law of demand</strong>) and sellers offer more (<strong>law of supply</strong>). The price where they meet is the <strong>equilibrium price</strong>. A shortage pushes prices up; a surplus pushes them down.</p>' },
-        { h: 'The big picture', body: '<p><strong>GDP</strong> measures everything a country produces. <strong>Inflation</strong> is rising prices over time. The <strong>business cycle</strong> moves through expansion, peak, contraction (recession) and trough. In a free market, competition keeps prices fair and pushes quality up.</p>' }
+        { h: 'The big picture', body: '<p><strong>GDP</strong> (gross domestic product) measures the market value of all final goods and services produced within a country in a year. <strong>Inflation</strong> is rising prices over time. The <strong>business cycle</strong> moves through expansion, peak, contraction (recession) and trough. In a free market, competition keeps prices fair and pushes quality up.</p>' }
       ],
       vocab: [['Opportunity cost', 'The value of the next best choice you give up.'], ['Equilibrium', 'The price where quantity supplied equals quantity demanded.'], ['Monopoly', 'A market with only one seller.'], ['Inflation', 'A general rise in prices over time.']],
-      formulas: [{ name: 'Inflation rate', eq: '(New price − Old price) ÷ Old price × 100', ex: '($2.10 − $2.00) ÷ $2.00 × 100 = 5%' }],
+      formulas: [{ name: 'Percent price change (how inflation is measured)', eq: '(New price − Old price) ÷ Old price × 100', ex: '($2.10 − $2.00) ÷ $2.00 × 100 = 5%' }],
       notes: ['Use supply and demand to explain any price change in a role-play: what shifted, and which way?'],
       cheat: ['Factors of production: land, labor, capital, entrepreneurship', 'Higher price → lower demand, higher supply', 'Shortage → price rises; surplus → price falls', 'Business cycle: expansion, peak, contraction, trough']
     },
@@ -121,7 +121,7 @@ PFL_EVENTS.pbm = {
       { q: 'A business started the year with 200 customers, gained 40 new ones, and ended with 220. Its retention rate is:', o: ['80%', '90%', '110%', '20%'], a: 1, x: '(220 − 40) ÷ 200 = 0.90, so 90% of the original customers stayed.' }
     ],
     econ: [
-      { q: 'You skip a $40 concert to work a shift that pays $60. Your opportunity cost is:', o: ['$60', 'The concert', '$20', 'Nothing'], a: 1, x: 'Opportunity cost is the next best option you gave up, which is the concert.' },
+      { q: 'You turn down a free concert ticket so you can work a shift that pays $60. Your opportunity cost of working is:', o: ['$60', 'The concert', '$20', 'Nothing'], a: 1, x: 'Opportunity cost is the next best option you gave up, which is the concert.' },
       { q: 'If the price of a product rises, the law of demand says:', o: ['People will buy more', 'People will buy less', 'Supply will fall', 'Nothing changes'], a: 1, x: 'Higher prices usually mean lower quantity demanded.' },
       { q: 'A shortage of a popular toy usually causes its price to:', o: ['Fall', 'Stay the same', 'Rise', 'Become zero'], a: 2, x: 'When demand is greater than supply, sellers can charge more.' },
       { q: 'Which is a factor of production?', o: ['Profit', 'Labor', 'Taxes', 'Inflation'], a: 1, x: 'The four factors are land, labor, capital and entrepreneurship.' },

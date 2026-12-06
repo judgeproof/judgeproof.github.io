@@ -79,7 +79,7 @@ window.PFL_FLASHCARDS = [
 
   // Taxes
   { id: 'tax1', topic: 'taxes', term: 'Progressive tax', def: 'A system where higher slices of income are taxed at higher rates. U.S. federal income tax works this way through brackets.' },
-  { id: 'tax2', topic: 'taxes', term: 'Marginal vs. effective rate', def: 'Marginal rate is the rate on your last dollar earned. Effective rate is total tax divided by total income, which is always lower in a bracket system.' },
+  { id: 'tax2', topic: 'taxes', term: 'Marginal vs. effective rate', def: 'Marginal rate is the rate on your last dollar earned. Effective rate is total tax divided by total income, which is usually lower than the marginal rate in a bracket system.' },
   { id: 'tax3', topic: 'taxes', term: 'FICA', def: 'Payroll taxes that fund Social Security and Medicare, taken from most paychecks. Employers pay a matching share.' },
   { id: 'tax4', topic: 'taxes', term: 'Form W-2', def: 'The yearly summary an employer sends showing your wages and taxes withheld. You use it to file your return.' },
   { id: 'tax5', topic: 'taxes', term: 'Form 1099', def: 'Reports income that is not regular wages, such as freelance pay or bank interest. Usually nothing was withheld.' },
