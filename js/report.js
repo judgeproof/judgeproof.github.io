@@ -2,7 +2,7 @@
    With accounts on, messages go to Firestore (reports / feedback collections, via js/account.js).
    Without accounts, it falls back to a pre-filled GitHub issue. */
 window.Report = (function () {
-  var REPO = 'https://github.com/sourishde17-netizen/judgeproof/issues/new';
+  var REPO = 'https://github.com/judgeproof/judgeproof.github.io/issues/new';
   var KINDS = {
     mistake: { title: 'Report a mistake', sub: 'Thanks for catching it. What\'s wrong with this question?', chips: ['Wrong answer', 'Confusing wording', 'Typo', 'Explanation is off', 'Other'], ph: 'Optional: tell us more, like what the right answer should be' },
     feedback: { title: 'Send feedback', sub: 'Ideas, bugs, events you want added. It all helps.', chips: ['Add an event', 'Something\'s broken', 'Idea', 'I love it', 'Other'], ph: 'What should we add or fix?' }
